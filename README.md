@@ -7,6 +7,9 @@ Page web qui indique quand partir pour attraper un tramway T4 réellement suivi 
 - Actualisation chaque minute et à chaque ouverture, mode « Je suis à l'arrêt », heure limite d'arrivée.
 - Jauge du créneau de départ, et correspondances RER E et bus 346 à Bondy sur les trajets retour.
 - Depuis le CAT, comparaison entre la marche et le bus 623 pour rejoindre le T4 à la Mairie.
+- Meilleur trajet recalculé à chaque actualisation, avec signalement des changements.
+- « Je pars » : suivi du trajet en cours jusqu'à l'arrivée, y compris les correspondances.
+- Vers le CAT, comparaison entre la marche et le bus 623 depuis la Mairie.
 - Infos trafic, itinéraires de secours sans le T4 (automatiques au-delà de 30 min d'attente), préparation d'un trajet futur.
 
 ## Utilisation
