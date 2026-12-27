@@ -2,9 +2,10 @@
 
 Page web qui indique quand partir pour attraper un tramway T4 réellement suivi en direct.
 
-- Prochains départs avec leur fiabilité : suivi en direct, théorique, douteux, supprimé.
+- Prochains départs avec leur fiabilité : confirmé, en retard, théorique, douteux, supprimé, avec un logo par état.
 - Seuls les trams qui desservent l'arrêt d'arrivée sont affichés.
-- Infos trafic, itinéraires de secours sans le T4, préparation d'un trajet futur.
+- Actualisation chaque minute et à chaque ouverture, mode « Je suis à l'arrêt », heure limite d'arrivée.
+- Infos trafic, itinéraires de secours sans le T4 (automatiques au-delà de 30 min d'attente), préparation d'un trajet futur.
 
 ## Utilisation
 
