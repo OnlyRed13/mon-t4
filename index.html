@@ -160,8 +160,7 @@ const DEF={v:2,key:'',trips:[
  {n:'Retour CAT',o:'mairie',d:'bondy',w:17,m:3,h:'18:20',a:'',e:16}]};
 let cfg=DEF; try{const c=JSON.parse(localStorage.t4||'{}');cfg=c.v===2?{...DEF,...c}:{...DEF,key:c.key||''};cfg.trips=cfg.trips.map((t,i)=>({...DEF.trips[i],...t}))}catch{}
 const save=()=>{try{localStorage.t4=JSON.stringify(cfg)}catch{}};
-const byHour=()=>new Date().getHours()<13?0:2;
-let cur=byHour(), here=false, busy=false, lastTraffic=0, away=0, auto={}, trams=[], last=0, err='', reports=[], alertOn=false, told={}, lock=null, ctx=null, seq=0, seen={}, asap=false;
+let cur=0, here=false, busy=false, lastTraffic=0, away=0, auto={}, trams=[], last=0, err='', reports=[], alertOn=false, told={}, lock=null, ctx=null, seq=0, seen={}, asap=false;
 const trip=()=>cfg.trips[cur];
 const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
 const mins=ms=>{const m=Math.floor(ms/60e3);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
@@ -401,11 +400,11 @@ planDefaults();
 setInterval(()=>{if(!document.hidden||alertOn) load()},60e3);
 setInterval(()=>{if(!document.hidden) traffic()},300e3);
 setInterval(draw,10e3);
-// À chaque réouverture : données fraîches ; après une longue absence, retour au trajet du moment.
+// À chaque réouverture : données fraîches ; après une longue absence, retour sur Aller.
 let woke=0;
 function wake(){
   const now=Date.now(); if(document.hidden||now-woke<2000) return; woke=now;
-  if(away&&now-away>45*60e3&&!$('set').open){cur=byHour();asap=here=false;told={};trams=[];seen={};last=0;err='';clearRescue();$('altlist').replaceChildren();$('planlist').replaceChildren();planDefaults()}
+  if(away&&now-away>45*60e3&&!$('set').open){cur=0;asap=here=false;told={};trams=[];seen={};last=0;err='';clearRescue();$('altlist').replaceChildren();$('planlist').replaceChildren();planDefaults()}
   away=0; load(); if(now-lastTraffic>60e3) traffic(); if(alertOn) awake();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden) away=Date.now(); else wake()});
