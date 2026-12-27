@@ -5,6 +5,7 @@ Page web qui indique quand partir pour attraper un tramway T4 réellement suivi 
 - Prochains départs avec leur fiabilité : confirmé, en retard, théorique, douteux, supprimé, avec un logo par état.
 - Seuls les trams qui desservent l'arrêt d'arrivée sont affichés.
 - Actualisation chaque minute et à chaque ouverture, mode « Je suis à l'arrêt », heure limite d'arrivée.
+- Jauge du créneau de départ, et correspondances RER E et bus 346 à Bondy sur les trajets retour.
 - Infos trafic, itinéraires de secours sans le T4 (automatiques au-delà de 30 min d'attente), préparation d'un trajet futur.
 
 ## Utilisation
