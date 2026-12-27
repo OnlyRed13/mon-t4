@@ -74,6 +74,7 @@ ul{list-style:none;margin:0;padding:0}
 #change{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff;color:#17140d;font-weight:700}
 .tag{display:inline-block;background:var(--ok);color:var(--on);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.act button{flex:1 1 auto}
+#rain[aria-pressed=true]{background:#174a7c;color:#fff;border-color:#174a7c}
 #start,#stop{background:#17140d;color:#fff;border-color:#17140d}
 #chip{display:block;margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--bad);color:var(--bad);font-weight:600;text-decoration:none}
 .st{font-weight:600}
@@ -98,7 +99,7 @@ footer{padding:28px 0 40px}
 </head>
 <body>
 <header><div>
-  <div class="top"><h1>Mon T4</h1><button id="openset">Réglages</button></div>
+  <div class="top"><h1>Mon T4</h1><span class="row"><button id="rain" aria-pressed="false">Il pleut</button><button id="openset">Réglages</button></span></div>
   <div class="tabs" id="tabs"></div>
   <div aria-live="polite">
     <p id="change" hidden></p>
@@ -195,7 +196,7 @@ const DEF={v:2,key:'',link:{rer:[3,6],bus:[5,10],cat:[2,8]},home:{rer:'',bus:''}
  {n:'Retour CAT',o:'mairie',d:'bondy',w:17,m:3,h:'18:20',a:'',e:16,feed:true}]};
 let cfg=DEF; try{const c=JSON.parse(localStorage.t4||'{}');cfg=c.v===2?{...DEF,...c}:{...DEF,key:c.key||''};cfg.link={...DEF.link,...cfg.link};cfg.trips=cfg.trips.map((t,i)=>({...DEF.trips[i],...t}))}catch{}
 const save=()=>{try{localStorage.t4=JSON.stringify(cfg)}catch{}};
-let cur=0, here=false, busy=false, lastTraffic=0, away=0, auto={}, trams=[], last=0, err='', reports=[], alertOn=false, conn={}, theo={}, buses=[], via='auto', kept='', change=null, before=null, trk=null, missed='', told={}, lock=null, ctx=null, seq=0, seen={}, asap=false;
+let cur=0, here=false, busy=false, lastTraffic=0, away=0, auto={}, trams=[], last=0, err='', reports=[], alertOn=false, conn={}, theo={}, buses=[], via='auto', kept='', change=null, before=null, trk=null, missed='', rain=0, told={}, lock=null, ctx=null, seq=0, seen={}, asap=false;
 const trip=()=>cfg.trips[cur];
 const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
 const mins=ms=>{const m=Math.floor(ms/60e3);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
@@ -280,20 +281,29 @@ async function fill(n){
 const known=l=>{const a=l===FEED?buses:conn[l.k]||[], end=Math.max(0,...a.map(x=>x.dep)); return [...a,...(theo[l.k]?.list||[]).filter(x=>x.dep>end+60e3)]};
 // Meilleur 623 pour attraper un T4 donné : le dernier qui laisse le temps de changer à la Mairie.
 const feeder=(x,now,list=known(FEED))=>list.filter(b=>!b.off&&b.dep-cfg.feed.near*60e3>=now-30e3&&x.dep-b.arr>=cfg.feed.min*60e3&&x.dep-b.arr<=cfg.feed.max*60e3).pop();
+// Sous la pluie, chaque minute de marche compte double ; sinon seule l'heure d'arrivée compte.
+const wet=()=>Date.now()-rain<4*3600e3, cost=x=>x.at+(wet()?x.w*60e3:0);
+// Correspondance plus serrée que le minimum réglé, mais qui ferait arriver plus tôt.
+function tight(arr){
+  const ref=Math.min(...onward(arr,false).map(x=>x.at)), out=[];
+  for(const l of linksOf()){const m=l.k==='cat'?cfg.feed.far:cfg.home[l.k]; if(m==='') continue;
+    for(const x of known(l)){const d=Math.round((x.arr-arr)/60e3), at=x.dep+(l.ride+m)*60e3; if(!x.off&&d>=1&&d<cfg.link[l.k][0]&&ref-at>=60e3) out.push({l,x,d,at,g:Math.round((ref-at)/60e3)})}}
+  return out.sort((a,b)=>a.at-b.at)[0];
+}
 // Façons de finir le trajet après le T4, avec l'heure d'arrivée finale quand la marche est connue.
 function onward(arr,liveOnly){
-  const t=trip(), out=[{k:'walk',at:arr+(t.d==='mairie'?cfg.trips[2].w:t.e)*60e3}];
-  for(const l of linksOf()){const m=l.k==='cat'?cfg.feed.far:cfg.home[l.k], {next}=link(l,arr); if(next&&m!==''&&(next.live||!liveOnly)) out.push({k:l.k,l,at:next.dep+(l.ride+m)*60e3})}
-  return out.sort((a,b)=>a.at-b.at);
+  const t=trip(), w0=t.d==='mairie'?cfg.trips[2].w:t.e, out=[{k:'walk',w:w0,at:arr+w0*60e3}];
+  for(const l of linksOf()){const m=l.k==='cat'?cfg.feed.far:cfg.home[l.k], {next}=link(l,arr); if(next&&m!==''&&(next.live||!liveOnly)) out.push({k:l.k,l,w:m,at:next.dep+(l.ride+m)*60e3})}
+  return out.sort((a,b)=>cost(a)-cost(b));
 }
 const homeAt=arr=>trip().d==='bondy'?onward(arr,true)[0].at:arr+trip().e*60e3;
 // Meilleur trajet retour : arrivée finale la plus tôt, puis départ le plus tardif (à l'arrêt : le premier tram).
 function best(now,mode){
   const h=asap?0:habit(now), base=h?h-full():0, C=[];
   for(const x of trams){ if(!good(x,now)||x.cut) continue;
-    const f=homeAt(x.arr);
-    if(mode!=='bus'&&x.dep-walkMs()>=now-grace()&&x.dep>=h) C.push({tram:x,bus:null,go:x.dep-lead(),end:x.dep-walkMs(),f});
-    if(mode!=='walk'&&fed()){const b=feeder(x,now); if(b&&(b.live||mode==='bus')&&b.dep-cfg.feed.near*60e3>=base) C.push({tram:x,bus:b,go:b.dep-cfg.feed.far*60e3,end:b.dep-cfg.feed.near*60e3,f})}
+    const o=onward(x.arr,true)[0], f=cost(o), wt=wet()?60e3:0;
+    if(mode!=='bus'&&x.dep-walkMs()>=now-grace()&&x.dep>=h) C.push({tram:x,bus:null,go:x.dep-lead(),end:x.dep-walkMs(),f:f+(here?0:trip().w*wt)});
+    if(mode!=='walk'&&fed()){const b=feeder(x,now); if(b&&(b.live||mode==='bus')&&b.dep-cfg.feed.near*60e3>=base) C.push({tram:x,bus:b,go:b.dep-cfg.feed.far*60e3,end:b.dep-cfg.feed.near*60e3,f:f+cfg.feed.far*wt})}
   }
   const key=c=>(c.bus?'b':'w')+c.tram.id;
   if(!here){const soon=C.filter(c=>c.end-now>=60e3||key(c)===kept&&c.end>=now); if(soon.length) C.splice(0,C.length,...soon)}
@@ -310,7 +320,7 @@ function plan(now){
   return {pick:c.tram,B:c.bus?c:null,go:c.go,end:c.end,L:T.L,last:T.last,skipped:c.bus?[]:trams.filter(x=>x.dep<c.tram.dep&&x.dep-walkMs()>=now-grace()&&!good(x,now)&&x.dep>=(asap?0:habit(now)))};
 }
 // Signale ce qui a bougé depuis l'actualisation précédente.
-const ctxKey=()=>[cur,asap,here,via,trip().w,trip().m].join();
+const ctxKey=()=>[wet(),cur,asap,here,via,trip().w,trip().m].join();
 function snap(now){const p=plan(now); before=p.pick?{key:ctxKey(),id:p.pick.id,dep:p.pick.dep,end:p.end,bus:p.B?.bus.id,busDep:p.B?.bus.dep}:null; return p}
 function compare(old,now){
   const p=snap(now); if(!old||!p.pick||old.key!==before.key) return;
@@ -365,6 +375,7 @@ function drawWays(now){
   let note='Aucun 623 intéressant pour les prochains T4 : la marche reste conseillée.';
   if(B&&T.pick){const d=Math.round((T.pick.dep-B.tram.dep)/60e3), g=Math.round((B.go-(T.pick.dep-lead()))/60e3);
     note=d>0?`Le 623 vous donne un T4 plus tôt de ${d} min.`:d<0?`À pied, vous avez un T4 plus tôt de ${-d} min.`:g>0?`Même T4, en partant ${g} min plus tard avec le 623.`:g<0?`Même T4, mais il faut partir ${-g} min plus tôt avec le 623.`:'Même T4 et même heure de départ.'}
+  if(wet()&&B) note+=` ${cfg.feed.far} min de marche au lieu de ${trip().w}.`;
   box.replaceChildren(el('h2','','Du CAT à la Mairie'),row,el('p','',note));
   if(via!=='auto'){const a=el('button','','Revenir au choix automatique');a.id='way-auto';a.onclick=()=>{via='auto';told={};draw()};box.append(a)}
   if(focus?.startsWith('way-')) $(focus)?.focus({preventScroll:true});
@@ -382,17 +393,19 @@ function drawLinks(pick,now,B){
   const ways=onward(pick.arr,false), top=ways[0], cat=t.d==='mairie';
   const rows=ls.map(l=>{
     const {hit,next,short,lost,gap}=link(l,pick.arr), row=el('div','link'), mid=el('span'), w=ways.find(x=>x.k===l.k);
-    if(w&&w===top) mid.append(el('span','tag','Le plus rapide'),el('br'));
+    if(w&&w===top) mid.append(el('span','tag',wet()?'Moins de marche':'Le plus rapide'),el('br'));
     mid.append(el('span','st '+(hit?'k-live':next?'k-late':'k-sched'),hit?`${gap} min après votre T4`:next?`Attente de ${gap} min`:'Aucun départ dans l\'heure'));
     const more=[]; if(next) more.push(`${l.to} vers ${hm(next.dep+l.ride*60e3)}`,...(w?[`${cat?'au CAT':'chez vous'} vers ${hm(w.at)}`]:[]),next.live?'en direct':'horaire théorique');
     if(!hit&&lost) more.push(`celui de ${hm(lost.dep)} est supprimé`); else if(!hit&&short) more.push(`celui de ${hm(short.dep)} est trop juste`);
     if(more.length) mid.append(el('br'),el('small','',more.join(' · ')));
     row.append(sign(l),mid,el('b','',next?hm(next.dep):'')); return row});
-  const walk=ways.find(x=>x.k==='walk'), wr=el('div','link'), wm=el('span'); if(top===walk&&(cat||ways.length>1)) wm.append(el('span','tag','Le plus rapide'),el('br'));
+  const walk=ways.find(x=>x.k==='walk'), wr=el('div','link'), wm=el('span'); if(top===walk&&(cat||ways.length>1)) wm.append(el('span','tag',wet()?'Moins de marche':'Le plus rapide'),el('br'));
   wm.append(el('small','',cat?'Jusqu\'au CAT':'Jusque chez vous')); wr.append(el('span','st','À pied'),wm,el('b','',hm(walk.at)));
   const out=[el('h2','',cat?`Pour aller au CAT, après le T4 de ${hm(pick.dep)}`:`À Bondy, après le T4 de ${hm(pick.dep)}`),...rows,wr];
-  if(cat&&top.k==='cat'){const g=Math.round((walk.at-top.at)/60e3); if(g) out.push(el('p','',`Le 623 vous fait gagner ${g} min vers le CAT.`))}
-  if(!cat&&!B&&!trk&&!ls.some(l=>link(l,pick.arr).hit)){
+  if(cat&&top.k==='cat'){const g=Math.round((walk.at-top.at)/60e3); if(g>0) out.push(el('p','',`Le 623 vous fait gagner ${g} min vers le CAT.`)); else if(wet()) out.push(el('p','',`Avec le 623 : ${walk.w-top.w} min de marche en moins${g?`, pour ${-g} min de plus`:''}.`))}
+  const q=tight(pick.arr); if(q) out.push(el('p','st k-late',`Serré mais gagnant : ${q.l.name} de ${hm(q.x.dep)}, ${q.d} min après le T4. ${cat?'Au CAT':'Chez vous'} vers ${hm(q.at)}, soit ${q.g} min de gagnées si vous vous dépêchez.`))
+  else if(wet()&&!cat&&top.k!=='walk') out.push(el('p','',`Sous la pluie : ${walk.w-top.w} min de marche en moins avec le ${top.l.name}.`));
+  if(!cat&&!B&&!trk&&ways.length===1&&!ls.some(l=>link(l,pick.arr).hit)){
     const x=trams.find(x=>x!==pick&&x.dep-lead()>=now&&good(x,now)&&ls.some(l=>link(l,x.arr).hit));
     if(x) out.push(el('p','',`Correspondance plus courte avec le T4 de ${hm(x.dep)} (partir à ${hm(x.dep-lead())}) : ${ls.filter(l=>link(l,x.arr).hit).map(l=>l.name).join(' et ')}.`));
   }
@@ -433,7 +446,7 @@ function draw(){
   const now=Date.now(), t=trip(), W=$('why'); W.hidden=true;
   if(trk&&now>trk.tram.arr+20*60e3) endTrack();
   const go1=!!trk&&trk.cur===cur; for(const i of ['habit','state','limit','start','stop','miss','change']) $(i).hidden=true; $('gauge').hidden=$('links').hidden=$('ways').hidden=true;
-  $('here').setAttribute('aria-pressed',here); $('walkrow').hidden=here; $('refresh').textContent=busy?'En cours…':'Actualiser';
+  $('here').setAttribute('aria-pressed',here); $('rain').setAttribute('aria-pressed',wet()); $('walkrow').hidden=here; $('refresh').textContent=busy?'En cours…':'Actualiser';
   $('tabs').replaceChildren(...cfg.trips.map((x,i)=>{const b=el('button','',x.n);b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{cur=i;asap=false;change=null;before=null;kept='';here=false;via='auto';buses=[];clearRescue();planDefaults();trams=[];seen={};last=0;told={};err='';$('altlist').replaceChildren();$('planlist').replaceChildren();draw();load()};return b}));
   $('wv').textContent=`${t.w} + ${t.m} min`; $('walklab').textContent=t.o?''+(fed()?'À pied : trajet':'Trajet')+' réel + marge jusqu\'à '+S[t.o][0]:'Trajet jusqu\'à l\'arrêt';
   const msg=(v,d)=>{$('verb').textContent=v;$('big').textContent='--:--';$('detail').textContent=d;$('list').replaceChildren();$('fresh').textContent=$('count').textContent=''};
@@ -500,6 +513,8 @@ $('share').onclick=async()=>{const {pick}=!last?{}:trk&&trk.cur===cur?{pick:trk.
   const text=`Je prends le T4 de ${hm(pick.dep)}, arrivée à ${S[trip().d][0]} vers ${hm(pick.arr)}.`, b=$('share');
   try{ if(navigator.share) await navigator.share({text}); else{await navigator.clipboard.writeText(text);b.textContent='Message copié';setTimeout(()=>b.textContent='Partager mon arrivée',2500)} }catch{}};
 $('habit').onclick=()=>{asap=!asap;told={};draw();rescue()};
+$('rain').onclick=()=>{rain=wet()?0:Date.now();kept='';before=null;told={};try{localStorage.t4rain=rain}catch{} draw()};
+try{rain=+localStorage.t4rain||0}catch{}
 $('start').onclick=()=>{const now=Date.now(), p=last&&plan(now); if(!p?.pick) return;
   trk={cur,tram:p.pick,bus:p.B?.bus||null,t0:now+walkMs()}; change=null; keep(); clearRescue(); draw(); scrollTo({top:0})};
 $('stop').onclick=()=>{endTrack();draw();rescue()};
