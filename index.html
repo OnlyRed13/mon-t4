@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon T4</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#dc9600">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--t4:#dc9600;--bg:light-dark(#fff,#15130f);--ink:light-dark(#17140d,#f5f0e4);--dim:light-dark(#655e50,#b3aa97);--line:light-dark(#e4dfd3,#37322a);--ok:light-dark(#0b6b3a,#62d394);--warn:light-dark(#8a4b00,#ffb84d);--bad:light-dark(#b3201a,#ff8a80);--soft:light-dark(#f7f3e9,#211e18)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header>div{max-width:640px;margin:auto;padding-inline:16px}
+header{background:var(--t4);color:#17140d;padding-block:12px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:20px;margin:0}
+h2{font-size:18px;margin:28px 0 8px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+header button{background:transparent;border-color:#17140d66}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 16px}
+.tabs button{padding:6px;font-size:15px;line-height:1.2}
+.tabs [aria-pressed=true]{background:#17140d;color:#fff}
+#verb{margin:0;font-size:17px;font-weight:600}
+#big{font-size:clamp(60px,20vw,104px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+#detail{margin:0;font-size:17px}
+#why{margin:10px 0 0;background:#17140d;color:#fff;border-radius:10px;padding:10px 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.walk{justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0}
+.walk output{display:inline-block;min-width:62px;text-align:center;font-weight:700}
+.walk button{width:44px;padding:0}
+ul{list-style:none;margin:0;padding:0}
+.tram{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.tram b{font-size:22px;font-variant-numeric:tabular-nums}
+.tram small,.dim{color:var(--dim);font-size:14px}
+.tram.off b,.tram.gone b{text-decoration:line-through;color:var(--dim)}
+.tram.late{opacity:.6}
+.live{color:var(--ok)}.sched{color:var(--dim)}.doubt{color:var(--warn)}.off .st,.gone .st{color:var(--bad)}
+.st{font-weight:600}
+.pick{background:var(--soft);margin-inline:-12px;padding-inline:12px;border-radius:10px}
+.info{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.info.hot{border-color:var(--bad)}
+.info summary{cursor:pointer;font-weight:600}
+.info p{margin:8px 0 0;white-space:pre-line}
+form{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+label input,label select{color:var(--ink);font-size:16px;width:100%}
+.go{background:#17140d;color:#fff;border-color:#17140d}
+@media(prefers-color-scheme:dark){main .go{background:var(--t4);color:#17140d}}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));padding:20px}
+dialog::backdrop{background:#0009}
+fieldset{border:1px solid var(--line);border-radius:10px;display:grid;gap:8px;margin:0}
+legend{font-weight:600}
+a{color:inherit}
+footer{padding:28px 0 40px}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="top"><h1>Mon T4</h1><button id="openset">Réglages</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div aria-live="polite">
+    <p id="verb">Chargement…</p>
+    <div id="big">--:--</div>
+    <p id="detail"></p>
+    <p id="why" hidden></p>
+    <button id="habit" style="margin-top:10px" hidden></button>
+  </div>
+</div></header>
+<main>
+  <div class="row walk"><span id="walklab">Temps jusqu'à l'arrêt</span><span><button id="wm" aria-label="Une minute de moins">−</button><output id="wv"></output><button id="wp" aria-label="Une minute de plus">+</button></span></div>
+  <div class="row" style="padding-top:12px"><button id="alert" aria-pressed="false">Me prévenir</button><button id="share">Partager mon arrivée</button><button id="refresh">Actualiser</button></div>
+  <p class="dim" id="alertnote" hidden>Sonnerie au moment de partir, et si votre tram est supprimé ou change. Gardez cette page ouverte.</p>
+
+  <h2 id="listtitle">Prochains départs</h2>
+  <p class="dim" id="fresh"></p>
+  <ul id="list"></ul>
+
+  <h2>Trafic</h2>
+  <div id="traffic"><p class="dim">Chargement…</p></div>
+
+  <h2>Sans le T4</h2>
+  <p class="dim">Itinéraires en bus et RER, tram exclu.</p>
+  <button id="alt">Chercher un itinéraire de secours</button>
+  <ul id="altlist"></ul>
+
+  <h2>Préparer un trajet</h2>
+  <form id="plan">
+    <div class="two"><label>Jour<input type="date" id="pday" required></label><label>Heure<input type="time" id="ptime" required></label></div>
+    <label>Je veux<select id="pmode"><option value="arr">arriver avant cette heure</option><option value="dep">partir après cette heure</option></select></label>
+    <button class="go">Voir les horaires prévus</button>
+  </form>
+  <ul id="planlist"></ul>
+  <footer class="dim">Données : Île-de-France Mobilités (PRIM). « Suivi en direct » signifie que l'exploitant transmet une prévision pour ce tram ; ce n'est pas une garantie absolue.</footer>
+</main>
+<dialog id="set"><form method="dialog" id="setform"></form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), API='https://prim.iledefrance-mobilites.fr/marketplace', LINE='line:IDFM:C01843';
+// Arrêts : nom, zone d'arrêt, quais. Temps de parcours : horaires officiels, minutes depuis Bondy (aller, retour).
+const S={
+bondy:['Bondy',72037,[479491,471982],0,0],
+jorelle:['Remise à Jorelle',72033,[471837,472376],1.5,1],
+coquetiers:['Les Coquetiers',72028,[471005,471008],3.7,3.3],
+tour:['Allée de la Tour',73312,[472172,471757],5.8,5.5],
+pavillons:['Les Pavillons-sous-Bois',73334,[471878,472503],8,7.6],
+gargan:['Gargan',73360,[472857,471825,472211],10.5,9.5],
+republique:['République - Marx Dormoy',73354,[478662,478650],13.6,13.2],
+blum:['Léon Blum',73362,[478653,478658],16.4,15.9],
+audin:['Maurice Audin',73364,[478654,478657],18.2,17.6],
+mairie:['Clichy-sous-Bois - Mairie',477288,[478663,477286],20.9,20.2],
+rolland:['Romain Rolland',73350,[478655,478659],23,22.2],
+clichym:['Clichy - Montfermeil',477278,[478664,478661],24.8,23.9],
+anges:['Notre-Dame-des-Anges',477285,[478649,478652],26.8,25.9],
+arboretum:['Arboretum',478648,[478646,478651],30.2,29.2],
+hopital:['Hôpital de Montfermeil',73329,[478660,478656],33.2,32.4],
+sellier:['Lycée Henri Sellier',411281,[472642,470693],13.2,12.8],
+abbaye:["L'Abbaye",73709,[472657,472077],15.2,14.9],
+freinville:['Freinville Sevran',73411,[472197,472316],16.9,16.6],
+rougemont:['Rougemont Chanteloup',411284,[471289,472618],18.8,18.4],
+aulnay:['Aulnay-sous-Bois',72646,[472363,472147],20.5,20.5]};
+const K=Object.keys(S), M=K.slice(0,15), A=[...K.slice(0,6),...K.slice(15)];
+const QUAY={}; for(const k of K) for(const q of S[k][2]) QUAY[q]=k;
+const paths=(o,d)=>[M,A].filter(p=>p.includes(o)&&p.includes(d));
+const ride=(o,d)=>{const i=S[d][3]>S[o][3]?3:4;return Math.abs(S[d][i]-S[o][i])*60e3};
+// Le tram va-t-il bien jusqu'à mon arrêt ? (exclut l'autre branche et les terminus anticipés)
+const serves=(o,d,end)=>paths(o,d).some(p=>{const a=p.indexOf(o),b=p.indexOf(d),e=p.indexOf(end);return e>=0&&(b>a?e>=b:e<=b)});
+
+// w : trajet réel jusqu'à l'arrêt, m : marge, h : heure à partir de laquelle viser un tram en semaine.
+const DEF={v:2,key:'',trips:[
+ {n:'Aller',o:'bondy',d:'mairie',w:16,m:4,h:'08:15'},
+ {n:'Retour Mairie',o:'mairie',d:'bondy',w:4,m:1,h:''},
+ {n:'Retour CAT',o:'mairie',d:'bondy',w:17,m:3,h:'18:20'}]};
+let cfg=DEF; try{const c=JSON.parse(localStorage.t4||'{}');cfg=c.v===2?{...DEF,...c}:{...DEF,key:c.key||''}}catch{}
+const save=()=>{try{localStorage.t4=JSON.stringify(cfg)}catch{}};
+let cur=new Date().getHours()<13?0:2, trams=[], last=0, err='', reports=[], alertOn=false, told={}, lock=null, ctx=null, seq=0, seen={}, asap=false;
+const trip=()=>cfg.trips[cur];
+const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+const mins=ms=>{const m=Math.floor(ms/60e3);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const p2=n=>String(n).padStart(2,'0');
+const stamp=d=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;
+const parse=s=>new Date(+s.slice(0,4),s.slice(4,6)-1,+s.slice(6,8),+s.slice(9,11),+s.slice(11,13),+s.slice(13,15)).getTime();
+
+async function api(u){
+  const c=new AbortController(), to=setTimeout(()=>c.abort(),15000);
+  try{
+    const r=await fetch(API+u,{headers:{apikey:cfg.key},signal:c.signal});
+    if(r.status===401||r.status===403) throw Error('Clé PRIM refusée. Vérifiez-la dans Réglages.');
+    if(r.status===429) throw Error('Quota quotidien de la clé atteint.');
+    if(!r.ok) throw Error('Île-de-France Mobilités ne répond pas (erreur '+r.status+').');
+    return await r.json();
+  }catch(e){ if(e.name==='AbortError'||e instanceof TypeError) throw Error('Connexion impossible.'); throw e }
+  finally{clearTimeout(to)}
+}
+async function stop(k){
+  const j=await api(`/stop-monitoring?MonitoringRef=STIF:StopArea:SP:${S[k][1]}:&LineRef=STIF:Line::C01843:`);
+  const d=j.Siri.ServiceDelivery.StopMonitoringDelivery[0];
+  return (d.MonitoredStopVisit||[]).map(v=>{
+    const m=v.MonitoredVehicleJourney,c=m.MonitoredCall,T=x=>x?Date.parse(x):null;
+    return {id:m.FramedVehicleJourneyRef?.DatedVehicleJourneyRef||v.ItemIdentifier,end:QUAY[(m.DestinationRef?.value||'').split(':')[3]],
+      dep:T(c.ExpectedDepartureTime||c.AimedDepartureTime),aim:T(c.AimedDepartureTime),arr:T(c.ExpectedArrivalTime||c.AimedArrivalTime),
+      st:c.DepartureStatus||c.ArrivalStatus||'noReport',at:c.VehicleAtStop===true}});
+}
+async function load(){
+  const t=trip(), n=++seq; if(!cfg.key||!t.o) return draw();
+  try{
+    const [a,b]=await Promise.all([stop(t.o),stop(t.d).catch(()=>[])]);
+    if(n!==seq) return;
+    const D=new Map(b.map(x=>[x.id,x])), now=Date.now();
+    const list=a.filter(x=>x.dep&&x.end&&serves(t.o,t.d,x.end)).map(x=>{
+      const y=D.get(x.id), arr=y&&y.arr>x.dep?y.arr:x.dep+ride(t.o,t.d);
+      return {...x,arr,cut:!!y&&y.st==='cancelled'&&x.st!=='cancelled'}});
+    // Un tram annoncé tout à l'heure puis retiré de l'affichage est signalé, pas oublié.
+    const ids=new Set(list.map(x=>x.id));
+    for(const x of Object.values(seen)) if(!ids.has(x.id)&&x.dep>now+90e3&&x.st!=='cancelled') list.push({...x,gone:true});
+    seen=Object.fromEntries(list.map(x=>[x.id,x]));
+    trams=list.sort((x,y)=>x.dep-y.dep); last=now; err='';
+  }catch(e){ if(n!==seq) return; err=e.message }
+  draw();
+}
+// Le suivi commence en général plus d'une heure avant le départ : sans suivi à moins de 45 min, prudence.
+function level(x,now){
+  if(x.st==='cancelled') return ['off','Supprimé'];
+  if(x.gone) return ['gone','Retiré de l\'affichage'];
+  if(x.cut) return ['doubt','Risque de terminus avant votre arrêt'];
+  if(x.st==='noReport') return x.dep-now<45*60e3?['doubt','Douteux : annoncé mais non suivi']:['sched','Horaire théorique'];
+  const r=Math.round((x.dep-x.aim)/60e3);
+  return ['live',x.at?'À quai':r>=1?`Suivi en direct, retard ${r} min`:r<=-1?`Suivi en direct, avance ${-r} min`:'Suivi en direct, à l\'heure'];
+}
+const lead=()=>(trip().w+trip().m)*60e3;
+// Heure habituelle du jour, si elle est encore devant nous et à moins de 2 h 30.
+function habit(now){const h=trip().h,d=new Date(now); if(!h||[0,6].includes(d.getDay())) return 0; const [a,b]=h.split(':'); const v=d.setHours(a,b,0,0); return v>now+lead()&&v-now<150*60e3?v:0}
+function target(now){
+  const all=trams.filter(x=>x.dep-trip().w*60e3>=now-30e3), h=asap?0:habit(now), aft=all.filter(x=>x.dep>=h), ok=aft.length?aft:all;
+  const i=ok.findIndex(x=>['live','sched'].includes(level(x,now)[0]));
+  return i<0?{pick:ok.find(x=>level(x,now)[0]==='doubt'),skipped:[],unsure:true}:{pick:ok[i],skipped:ok.slice(0,i)};
+}
+const outage=(a,b)=>reports.find(r=>r.none&&r.per.some(p=>a<p[1]&&b>p[0]));
+function draw(){
+  const now=Date.now(), t=trip(), W=$('why'); W.hidden=true; $('habit').hidden=true;
+  $('tabs').replaceChildren(...cfg.trips.map((x,i)=>{const b=el('button','',x.n);b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{cur=i;asap=false;planDefaults();trams=[];seen={};last=0;told={};err='';$('altlist').replaceChildren();$('planlist').replaceChildren();draw();load()};return b}));
+  $('wv').textContent=`${t.w} + ${t.m} min`; $('walklab').textContent=t.o?'Trajet réel + marge jusqu\'à '+S[t.o][0]:'Trajet jusqu\'à l\'arrêt';
+  const msg=(v,d)=>{$('verb').textContent=v;$('big').textContent='--:--';$('detail').textContent=d;$('list').replaceChildren();$('fresh').textContent=''};
+  if(!cfg.key) return msg('Une clé gratuite est nécessaire','Ouvrez Réglages pour la coller : une seule fois suffit.');
+  if(!t.o) return msg('Quel arrêt prenez-vous au CAT ?','Choisissez-le dans Réglages.');
+  if(!last) return msg(err||'Chargement…',S[t.o][0]+' → '+S[t.d][0]);
+  const hb=habit(now); $('habit').hidden=!hb; $('habit').textContent=asap?`Viser mon tram habituel (dès ${t.h.replace(':','h')})`:'Partir plus tôt : prochain départ possible';
+  const {pick,skipped,unsure}=target(now), stale=now-last>150e3;
+  $('listtitle').textContent=`${S[t.o][0]} → ${S[t.d][0]}`;
+  $('fresh').textContent=(err?err+' ':'')+(stale?'Attention, données anciennes, relevées à ':'Relevé à ')+hm(last);
+  if(pick){
+    const go=pick.dep-lead(), L=level(pick,now), wait=go-now;
+    $('verb').textContent=wait>60e3?`Partez dans ${mins(wait)}, à`:wait>-60e3*t.m-30e3?'Partez maintenant, départ conseillé à':'Dépêchez-vous, départ conseillé à';
+    $('big').textContent=hm(go);
+    $('detail').textContent=`Tram de ${hm(pick.dep)} · arrivée ${S[t.d][0]} vers ${hm(pick.arr)} · ${L[1].toLowerCase()}`;
+    const w=[]; const o=outage(pick.dep,pick.arr);
+    if(o) w.push('Une interruption de service est annoncée sur ce créneau, voir Trafic.');
+    if(stale) w.push('Données anciennes : vérifiez avant de partir.');
+    if(unsure) w.push('Aucun tram suivi en direct pour l\'instant : ce départ reste incertain.');
+    const off=skipped.filter(x=>['off','gone'].includes(level(x,now)[0])), db=skipped.filter(x=>level(x,now)[0]==='doubt');
+    if(off.length) w.push(`Supprimé avant celui-ci : ${off.map(x=>hm(x.dep)).join(', ')}.`);
+    if(db.length) w.push(`Annoncé mais non suivi, ne comptez pas dessus : ${db.map(x=>hm(x.dep)).join(', ')}.`);
+    if(hb&&!asap&&skipped.length){const e=trams.filter(x=>x.dep<hb&&x.dep-lead()>=now&&['live','sched'].includes(level(x,now)[0])).pop();
+      if(e) w.push(`Pour ne pas arriver plus tard : tram de ${hm(e.dep)}, en partant à ${hm(e.dep-lead())}.`)}
+    if(w.length){W.textContent=w.join(' ');W.hidden=false}
+    if(!stale) ring(pick,wait);
+  }else{ $('verb').textContent='Aucun départ annoncé'; $('big').textContent='--:--'; $('detail').textContent='Service terminé ou interrompu. Voir Trafic et Sans le T4.' }
+  const soon=trams.filter(x=>x.dep>now-30e3), hour=soon.filter(x=>x.dep<now+3600e3), ko=hour.filter(x=>['off','gone'].includes(level(x,now)[0])).length;
+  if(ko) $('fresh').textContent+=` · ${ko} supprimé${ko>1?'s':''} sur ${hour.length} dans l'heure`;
+  $('list').replaceChildren(...soon.slice(0,9).map(x=>{
+    const [c,txt]=level(x,now), li=el('li','tram '+c), mid=el('span');
+    if(x===pick) li.classList.add('pick'); else if(x.dep-t.w*60e3<now-30e3) li.classList.add('late');
+    mid.append(el('span','st '+c,txt),el('br'),el('small','',c==='off'||c==='gone'?`Prévu à ${hm(x.aim||x.dep)}`:`Arrivée ${hm(x.arr)} · partir à ${hm(x.dep-lead())}`));
+    li.append(el('b','',hm(x.dep)),mid,el('small','',c==='off'||c==='gone'?'':x.dep-now<60e3?'imminent':mins(x.dep-now)));
+    return li}));
+}
+function beep(){
+  try{navigator.vibrate?.([300,150,300,150,300])}catch{}
+  if(ctx) for(const i of [0,.35,.7]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i);o.stop(ctx.currentTime+i+.2)}
+}
+function ring(p,wait){
+  if(!alertOn) return;
+  if(told.id&&told.id!==p.id){const o=trams.find(x=>x.id===told.id);if(!o||!['live','sched'].includes(level(o,Date.now())[0])) beep();told={}}
+  told.id=p.id;
+  if(wait<=60e3&&!told.go){told.go=true;beep()}
+}
+async function awake(){try{lock=alertOn?await navigator.wakeLock?.request('screen'):(await lock?.release(),null)}catch{}}
+$('alert').onclick=()=>{alertOn=!alertOn;told={};$('alert').setAttribute('aria-pressed',alertOn);$('alert').textContent=alertOn?'Alerte active':'Me prévenir';$('alertnote').hidden=!alertOn;
+  if(alertOn){try{ctx=ctx||new (window.AudioContext||webkitAudioContext)();ctx.resume()}catch{}} awake();draw()};
+$('share').onclick=async()=>{const {pick}=last?target(Date.now()):{}; if(!pick) return;
+  const text=`Je prends le T4 de ${hm(pick.dep)}, arrivée à ${S[trip().d][0]} vers ${hm(pick.arr)}.`, b=$('share');
+  try{ if(navigator.share) await navigator.share({text}); else{await navigator.clipboard.writeText(text);b.textContent='Message copié';setTimeout(()=>b.textContent='Partager mon arrivée',2500)} }catch{}};
+$('habit').onclick=()=>{asap=!asap;told={};draw()};
+$('refresh').onclick=()=>{load();traffic()};
+const walk=n=>{trip().w=Math.max(0,Math.min(90,trip().w+n));told={};save();draw()};
+$('wm').onclick=()=>walk(-1); $('wp').onclick=()=>walk(1);
+
+const plain=h=>{const d=new DOMParser().parseFromString(h.replace(/<\/p>|<br\s*\/?>/g,'$&\n'),'text/html');return d.body.textContent.replace(/\u00a0/g,' ').replace(/\s*\n\s*/g,'\n').trim()};
+async function traffic(){
+  if(!cfg.key) return $('traffic').replaceChildren(el('p','dim','Disponible une fois la clé enregistrée.'));
+  try{
+    const j=await api(`/v2/navitia/line_reports/lines/${LINE}/line_reports?count=50`), now=Date.now();
+    reports=(j.disruptions||[]).map(d=>{
+      const ms=d.messages||[], get=n=>ms.find(m=>m.channel?.name===n)?.text, body=plain(get('moteur')||get('email')||ms[0]?.text||'');
+      return {title:plain(get('titre')||'')||body.split('\n')[0].slice(0,110),body,lift:/ascenseur/i.test(ms.map(m=>m.text).join()),none:d.severity?.effect==='NO_SERVICE',kind:d.cause,
+        per:(d.application_periods||[]).map(p=>[parse(p.begin),parse(p.end)])}}).filter(r=>r.per.some(p=>p[1]>now));
+    const on=r=>r.per.some(p=>p[0]<=now&&p[1]>now), start=r=>Math.min(...r.per.filter(p=>p[1]>now).map(p=>p[0]));
+    const main=reports.filter(r=>!r.lift).sort((a,b)=>on(b)-on(a)||(b.kind==='perturbation')-(a.kind==='perturbation')||start(a)-start(b));
+    const lifts=[...new Set(reports.filter(r=>r.lift).map(r=>r.body))];
+    const box=(t,b,hot)=>{const d=el('details','info'+(hot?' hot':''));d.append(el('summary','',t),el('p','',b));return d};
+    const out=main.map(r=>box(on(r)?r.title:`À partir du ${new Date(start(r)).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} : ${r.title}`,r.body,on(r)&&(r.none||r.kind==='perturbation')));
+    if(lifts.length) out.push(box(`Ascenseurs en panne (${lifts.length})`,lifts.join('\n')));
+    $('traffic').replaceChildren(...(out.length?out:[el('p','','Aucune perturbation signalée.')])); draw();
+  }catch(e){$('traffic').replaceChildren(el('p','dim',e.message))}
+}
+$('alt').onclick=async()=>{
+  const t=trip(),L=$('altlist'); if(!cfg.key||!t.o) return; L.replaceChildren(el('li','dim','Recherche…'));
+  try{
+    const j=await api(`/v2/navitia/journeys?from=stop_area:IDFM:${S[t.o][1]}&to=stop_area:IDFM:${S[t.d][1]}&forbidden_uris[]=${LINE}&forbidden_uris[]=line:IDFM:C01683&count=4&datetime=${stamp(new Date(Date.now()+t.w*60e3))}&data_freshness=realtime`);
+    const js=(j.journeys||[]).filter(x=>x.sections.some(s=>s.type==='public_transport'));
+    L.replaceChildren(...(js.length?js.map(x=>{const li=el('li','tram'),mid=el('span');
+      mid.append(el('span','',x.sections.filter(s=>s.type==='public_transport').map(s=>`${s.display_informations.commercial_mode} ${s.display_informations.label} (${s.from.name.replace(/ \([^()]*\)$/,'')}, ${hm(parse(s.departure_date_time))})`).join(' puis ')),el('br'),el('small','',`Arrivée ${hm(parse(x.arrival_date_time))}`));
+      li.append(el('b','',hm(parse(x.departure_date_time))),mid,el('small','',mins(x.duration*1000)));return li}):[el('li','dim','Aucun itinéraire trouvé.')]));
+  }catch(e){L.replaceChildren(el('li','dim',e.message))}
+};
+$('plan').onsubmit=async e=>{
+  e.preventDefault(); const t=trip(),L=$('planlist'); if(!cfg.key||!t.o){L.replaceChildren(el('li','dim','Terminez d\'abord les réglages.'));return}
+  const at=new Date($('pday').value+'T'+$('ptime').value).getTime(), arr=$('pmode').value==='arr', from=arr?at-ride(t.o,t.d)-75*60e3:at+lead();
+  L.replaceChildren(el('li','dim','Recherche…'));
+  try{
+    const j=await api(`/v2/navitia/lines/${LINE}/stop_areas/stop_area:IDFM:${S[t.o][1]}/departures?from_datetime=${stamp(new Date(from))}&count=60&data_freshness=base_schedule`);
+    let r=(j.departures||[]).map(x=>{const q=x.display_informations.direction,end=K.find(k=>q.startsWith(S[k][0]));const dep=parse(x.stop_date_time.departure_date_time);return{end,dep,arr:dep+ride(t.o,t.d)}}).filter(x=>x.end&&serves(t.o,t.d,x.end));
+    r=arr?r.filter(x=>x.arr<=at).slice(-4):r.filter(x=>x.dep-from<3*3600e3).slice(0,4);
+    const out=r.map((x,i)=>{const li=el('li','tram'+(i===(arr?r.length-1:0)?' pick':'')),mid=el('span'),bad=outage(x.dep,x.arr);
+      mid.append(el('span',bad?'st doubt':'st',`Partir à ${hm(x.dep-lead())}`),el('br'),el('small','',`Tram ${hm(x.dep)}, arrivée vers ${hm(x.arr)}${bad?' · interruption annoncée':''}`));
+      li.append(el('b','',hm(x.dep-lead())),mid);return li});
+    out.push(el('li','dim',out.length?'Horaires théoriques. Revenez moins d\'une heure avant : les trams seront alors suivis en direct.':outage(arr?at-3600e3:at,at+3600e3)?'Aucun T4 sur ce créneau : une interruption de service est annoncée, voir Trafic.':'Aucun T4 trouvé sur ce créneau.'));
+    L.replaceChildren(...out);
+  }catch(x){L.replaceChildren(el('li','dim',x.message))}
+};
+function settings(){
+  const f=$('setform'); f.replaceChildren(el('h2','','Réglages'));
+  const field=(txt,i)=>{const l=el('label','',txt);l.append(i);return l};
+  const inp=(id,type,v)=>{const i=el('input');i.id=id;i.type=type;i.value=v;return i};
+  const sel=(id,v)=>{const s=el('select');s.id=id;s.append(new Option('À choisir',''),...K.map(k=>new Option(S[k][0],k)));s.value=v;return s};
+  const k=inp('skey','password',cfg.key);k.autocomplete='off';
+  const help=el('p','dim','Clé gratuite : créez un compte sur '), a=el('a','','prim.iledefrance-mobilites.fr');a.href='https://prim.iledefrance-mobilites.fr';a.target='_blank';a.rel='noopener';help.append(a,', puis générez un jeton API dans votre espace. Elle reste dans ce navigateur et n\'est envoyée qu\'à Île-de-France Mobilités.');
+  f.append(field('Clé PRIM',k),help);
+  cfg.trips.forEach((t,i)=>{const s=el('fieldset');const w=inp('w'+i,'number',t.w);w.min=0;w.max=90;const m=inp('m'+i,'number',t.m);m.min=0;m.max=30;const wm=el('div','two');wm.append(field('Trajet réel (min)',w),field('Marge (min)',m));const two=el('div','two');two.append(field('Départ',sel('o'+i,t.o)),field('Arrivée',sel('d'+i,t.d)));
+    s.append(el('legend','',t.n),field('Nom',inp('n'+i,'text',t.n)),two,wm,field('En semaine, viser le tram à partir de (facultatif)',inp('h'+i,'time',t.h)));f.append(s)});
+  const e=el('p','doubt'); e.id='serr'; e.setAttribute('role','alert');
+  const r=el('div','row'), ok=el('button','go','Enregistrer'), no=el('button','','Annuler');ok.type='submit';no.type='button';no.onclick=()=>$('set').close();r.append(ok,no);f.append(e,r);
+  $('set').showModal();
+}
+$('openset').onclick=settings;
+$('setform').onsubmit=e=>{
+  e.preventDefault(); const num=(i,m)=>Math.max(0,Math.min(m,parseInt($(i).value)||0));
+  const trips=cfg.trips.map((t,i)=>({n:$('n'+i).value.trim()||t.n,o:$('o'+i).value,d:$('d'+i).value,w:num('w'+i,90),m:num('m'+i,30),h:$('h'+i).value}));
+  const bad=trips.find(t=>!t.d||t.o&&(t.o===t.d||!paths(t.o,t.d).length));
+  if(bad){$('serr').textContent=`${bad.n} : choisissez deux arrêts différents reliés sans correspondance à Gargan.`;return}
+  cfg={v:2,key:$('skey').value.trim(),trips};planDefaults(); save(); $('set').close(); trams=[];seen={};last=0;err='';told={}; draw();load();traffic();
+};
+function planDefaults(){
+  const d=new Date(), t=trip(); do d.setDate(d.getDate()+1); while([0,6].includes(d.getDay()));
+  $('pday').value=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`; $('pmode').value='dep';
+  const [a,b]=(t.h||'17:00').split(':'), x=new Date(d.setHours(a,b,0,0)-(t.h?lead():0)); $('ptime').value=p2(x.getHours())+':'+p2(x.getMinutes());
+}
+planDefaults();
+// 2 appels toutes les 40 s, page visible seulement : loin du quota gratuit de 1 000 appels par jour.
+setInterval(()=>{if(!document.hidden||alertOn) load()},40e3);
+setInterval(()=>{if(!document.hidden) traffic()},300e3);
+setInterval(draw,10e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(alertOn) awake()}});
+draw();load();traffic(); if(!cfg.key) settings();
+}
+</script>
+</body>
+</html>
