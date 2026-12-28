@@ -11,6 +11,8 @@ Page web qui indique quand partir pour attraper un tramway T4 réellement suivi 
 - Depuis le CAT, comparaison entre la marche et le bus 623 pour rejoindre le T4 à la Mairie.
 - Meilleur trajet recalculé à chaque actualisation, avec signalement des changements.
 - « Je pars » : suivi du trajet en cours jusqu'à l'arrivée, y compris les correspondances.
+- « Arrivée à la gare » : en cours de suivi, passe aux correspondances en direct (toutes les 30 s), comparées à la marche.
+- Fiabilité du T4 par heure et par jour, d'après les relevés gardés dans le navigateur (aucun historique public n'existe).
 - Mode « Il pleut » (4 h) : privilégie les trajets avec moins de marche.
 - Vers le CAT, comparaison entre la marche et le bus 623 depuis la Mairie.
 - Infos trafic, itinéraires de secours sans le T4 (automatiques au-delà de 30 min d'attente), préparation d'un trajet futur.

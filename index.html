@@ -55,7 +55,13 @@ ul{list-style:none;margin:0;padding:0}
 #rescue{border:2px solid var(--t4);border-radius:12px;padding:12px 14px;margin-top:16px}#rescue p{margin:0 0 4px}
 #alert[aria-pressed=true]{background:#fff;border-color:#17140d;color:#17140d}#alertnote{margin:8px 0 0;font-size:14px}
 .pickto{display:flex;align-items:center;gap:8px;margin:14px 0 2px}.pickto button{flex:1}.pickto [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.run.gone2{opacity:.55}.run .sign.t{font-size:12px;padding:3px 5px}.run .t{font-variant-numeric:tabular-nums;font-weight:600}#links div.run{border-bottom:1px solid var(--line)}
+.run.gone2{opacity:.55}.run .sign.t{font-size:12px;padding:3px 5px}.run .sign.t.t4{font-size:15px;padding:2px 7px;font-weight:800}.run.is4>span:first-child b{font-size:23px;font-weight:800}#detail b{font-size:20px;font-weight:800;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:12px 0 4px}.key span{display:inline-flex;align-items:center;gap:6px}.key i,.stack i{background:var(--c)}.key i{width:12px;height:12px;border-radius:3px}
+.c0{--c:#1f8a52}.c1{--c:light-dark(#e09a12,#c98a10)}.c2{--c:light-dark(#c2322b,#d83a3a)}
+.hour{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 0;text-align:left;font-weight:600;font-variant-numeric:tabular-nums}.hour>:last-child{text-align:right}
+.stack{display:flex;gap:2px;height:14px}.stack i{display:block}.stack i:last-child{border-radius:0 4px 4px 0}.hour+small{display:block;margin:0 0 8px 54px;color:var(--dim);font-size:14px}
+.two .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}#rel{display:block;margin-top:10px;font-weight:600;font-size:15px}
+.run .t{font-variant-numeric:tabular-nums;font-weight:600}#links div.run{border-bottom:1px solid var(--line)}
 #state span{color:inherit}.walk output{padding-inline:12px}
 #gauge{background:#fff;color:#17140d;border-radius:12px;padding:10px 14px 12px;margin-top:12px}
 #gauge p{margin:0;font-weight:700}
@@ -92,8 +98,9 @@ ul{list-style:none;margin:0;padding:0}
 .run.pick{width:calc(100% + 24px);background:var(--soft);padding-inline:12px;border-radius:10px;box-shadow:inset 0 0 0 2px var(--ok)}
 .steps{grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;font-size:14px}.steps span:nth-child(odd){font-weight:700;font-variant-numeric:tabular-nums}
 .sign.t4{background:var(--t4);color:#17140d}.sign.b603{background:#7a5a00}
+#rain{padding:8px 10px;display:inline-flex;align-items:center}
 #rain[aria-pressed=true]{background:#174a7c;color:#fff;border-color:#174a7c}
-#start,#stop{background:#17140d;color:#fff;border-color:#17140d}
+#start,#hub:not(.alt){background:#17140d;color:#fff;border-color:#17140d}
 #chip{display:block;margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--bad);color:var(--bad);font-weight:600;text-decoration:none}
 .st{font-weight:600}
 .pick{background:var(--soft);margin-inline:-12px;padding-inline:12px;border-radius:10px}
@@ -117,7 +124,7 @@ footer{padding:28px 0 40px}
 </head>
 <body>
 <header><div>
-  <div class="top"><h1>Mon T4</h1><span class="row"><button id="rain" aria-pressed="false">Il pleut</button><button id="openset">Réglages</button></span></div>
+  <div class="top"><h1>Mon T4</h1><span class="row"><button id="rain" aria-pressed="false" aria-label="Il pleut : limiter la marche" title="Il pleut : limiter la marche"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4.5 4.5 0 0 1-.4-9A5.5 5.5 0 0 1 17 7a4 4 0 0 1 .5 8M8.5 18l-1 3M12.5 17l-1.3 4M16.5 18l-1 3"/></svg></button><button id="openset">Réglages</button></span></div>
   <div class="tabs" id="tabs"></div>
   <div aria-live="polite">
     <p id="change" hidden></p>
@@ -125,11 +132,12 @@ footer{padding:28px 0 40px}
     <div id="big">--:--</div>
     <p id="detail"></p>
     <div id="state" hidden></div>
+    <a id="rel" href="#stats" hidden></a>
     <div id="deal" hidden></div>
     <div id="gauge" hidden></div>
     <p id="limit" hidden></p>
     <p id="why" hidden></p>
-    <div class="act"><button id="start" hidden>Je pars</button><button id="stop" hidden>Terminer le suivi</button><button id="miss" hidden>J'ai raté ce T4</button><button id="alert" aria-pressed="false">Me prévenir</button></div>
+    <div class="act"><button id="start" hidden>Je pars</button><button id="hub" hidden></button><button id="stop" hidden>Terminer le suivi</button><button id="miss" hidden>J'ai raté ce T4</button><button id="alert" aria-pressed="false">Me prévenir</button></div>
     <p id="alertnote" hidden>Sonnerie au moment de partir, et si votre tram est supprimé ou change. Gardez cette page ouverte.</p>
     <button id="habit" style="margin-top:10px" hidden></button>
   </div>
@@ -148,6 +156,8 @@ footer{padding:28px 0 40px}
   <div class="row walk" id="walkrow"><span id="walklab">Temps jusqu'à l'arrêt</span><span><button id="wm" aria-label="Une minute de moins">−</button><output id="wv"></output><button id="wp" aria-label="Une minute de plus">+</button></span></div>
   <button id="share" style="margin-top:12px">Partager mon arrivée</button>
   <details class="info" style="margin-top:14px"><summary>Que veulent dire les logos ?</summary><ul class="legend" id="legend"></ul></details>
+
+  <section id="stats"></section>
 
   <h2>Trafic</h2>
   <div id="traffic"><p class="dim">Chargement…</p></div>
@@ -264,8 +274,35 @@ function setTrams(a,D,o,d,now){
   seen=Object.fromEntries(list.map(x=>[x.id,x]));
   trams=list.sort((x,y)=>x.dep-y.dep);
 }
-const lite=x=>({id:x.id,dep:x.dep,aim:x.aim,arr:x.arr||x.dep,off:x.st==='cancelled',live:x.st!=='noReport'});
+const lite=x=>({id:x.id,dep:x.dep,aim:x.aim,arr:x.arr||x.dep,off:x.st==='cancelled',live:x.st!=='noReport',st:x.st,at:x.at});
 function setConn(b){conn={}; for(const l of linksOf()) conn[l.k]=b.filter(x=>x.line===l.line&&x.dep&&l.dir.test(x.to)).map(lite).sort((x,y)=>x.dep-y.dep)}
+// Relevés de fiabilité, gardés dans ce navigateur : dernier état connu de chaque T4 dans les 10 min avant son départ.
+// { jour : { sens + heure prévue : [état, retard] } } ; sens : b depuis Bondy, m depuis la Mairie ; état : 0 suivi, 1 non suivi, 2 supprimé.
+let log={}; try{log=JSON.parse(localStorage.t4log||'{}')}catch{}
+const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`}, dowOf=k=>new Date(+k.slice(0,4),k.slice(4,6)-1,+k.slice(6)).getDay();
+function record(list,o,now){
+  const d={bondy:'mairie',mairie:'bondy'}[o]; if(!d||!list) return; let ch=false;
+  for(const x of list){ if(x.line!=='C01843'||!x.aim||!x.dep||!x.end||!serves(o,d,x.end)) continue;
+    const lead=x.dep-now; if(lead<-60e3||lead>600e3) continue;
+    const a=new Date(x.aim), k=ymd(x.aim), h=o[0]+p2(a.getHours())+p2(a.getMinutes()), v=x.st==='cancelled'?[2,0]:x.st==='noReport'?[1,0]:[0,Math.round((x.dep-x.aim)/60e3)];
+    const D=log[k]=log[k]||{}; if(''+D[h]!==''+v){D[h]=v;ch=true}}
+  if(!ch) return; const days=Object.keys(log).sort(); for(const k of days.slice(0,Math.max(0,days.length-200))) delete log[k];
+  try{localStorage.t4log=JSON.stringify(log)}catch{}
+}
+const LATE=3; // retard à partir duquel un T4 n'est plus « à l'heure »
+function tally(o,okDay,okMin){
+  const R={n:0,ok:0,late:0,ns:0,off:0,days:new Set()};
+  for(const k in log){ if(!okDay(dowOf(k))) continue; for(const h in log[k]){ if(h[0]!==o[0]||!okMin(+h.slice(1,3)*60+ +h.slice(3))) continue;
+    const [st,d]=log[k][h]; R.n++; R.days.add(k); st===2?R.off++:st===1?R.ns++:d>=LATE?R.late++:R.ok++}}
+  return R;
+}
+const DAYS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'], kind=d=>d===0?0:d===6?6:1;
+// Fiabilité habituelle à cette heure (± 30 min) : même jour si assez de relevés, sinon même type de jour.
+function usual(x,o){
+  if(!x?.aim) return null; const a=new Date(x.aim), w=a.getDay(), m=a.getHours()*60+a.getMinutes(), near=v=>Math.abs(v-m)<=30, enough=R=>R.days.size>=3&&R.n>=8;
+  let R=tally(o,d=>d===w,near), t=`le ${DAYS[w]}`; if(!enough(R)&&kind(w)===1){R=tally(o,d=>kind(d)===1,near);t='en semaine'}
+  return enough(R)?{...R,p:R.ok/R.n,t:`Vers ${a.getHours()} h ${t} : ${R.ok} T4 sur ${R.n} à l'heure`}:null;
+}
 const byId=l=>new Map(l.map(x=>[x.id,x]));
 async function load(){
   const t=place(), n=++seq; if(!cfg.key||!t.o) return draw();
@@ -277,11 +314,12 @@ async function load(){
       if(n!==seq) return;
       now=Date.now(); if(R.every(Boolean)||!connAt) connAt=now;
       R.forEach((x,i)=>{if(x) Z[t.areas[i]]=x;else Z[t.areas[i]]=Z[t.areas[i]]||[]});
+      R.slice(0,2).forEach((x,i)=>record(x,[t.o,t.d][i],now));
       setConn(Z[t.areas[1]]); setTrams(Z[t.areas[0]],byId(Z[t.areas[1]]),t.o,t.d,now);
     }else{
       const f=t.feed&&t.o==='mairie', [a,b0,c]=await Promise.all([stop(t.o,f),stop(t.d,!!linksOf().length).catch(()=>null),f?area(FEED.area,true).catch(()=>null):[]]);
       if(n!==seq) return;
-      now=Date.now(); if(b0&&c||!connAt) connAt=now; const b=prevB=b0||prevB||[]; D=byId(b); old=before; setConn(b);
+      now=Date.now(); if(b0&&c||!connAt) connAt=now; record(a,t.o,now); record(b0,t.d,now); const b=prevB=b0||prevB||[]; D=byId(b); old=before; setConn(b);
       const at=byId(a.filter(x=>x.line===FEED.line));
       if(c) buses=c.filter(x=>x.line===FEED.line&&x.dep&&FEED.dir.test(x.to)).map(x=>{const y=at.get(x.id), z=y&&(y.arr||y.dep); return {...lite(x),arr:z>x.dep?z:x.dep+FEED.ride*60e3}}).sort((x,y)=>x.dep-y.dep);
       setTrams(a,D,t.o,t.d,now);
@@ -325,7 +363,7 @@ async function fill(n){
   const ref=bd?trams.filter(x=>x.dep>now)[2]||trams[trams.length-1]:trk&&trk.cur===cur?trk.tram:plan(now).pick; if(!ref) return;
   for(const l of linksOf()){
     const end=Math.max(0,...(conn[l.k]||[]).map(x=>x.dep));
-    if(end>ref.arr+30*60e3||theo[l.k]&&now-theo[l.k].at<900e3) continue;
+    if(end>Math.max(ref.arr+30*60e3,trk&&!bd&&inHub(now)?now+70*60e3:0)||theo[l.k]&&now-theo[l.k].at<900e3) continue;
     try{const list=await timetable(l,now); theo[l.k]={at:now,list}}catch{}
   }
   if(n===seq) draw();
@@ -410,10 +448,11 @@ function follow(now,D){
   }
   keep();
 }
-function endTrack(){trk=null;before=null;change=null;keep()}
+const trkEnd=()=>Math.max(trk.hub||0,trk.tram.arr)+40*60e3, inHub=now=>!!trk&&(!!trk.hub||now>=trk.tram.arr);
+function endTrack(){trk=null;hubOld=null;before=null;change=null;keep()}
 function drawTrack(now){
   const T=trk.tram, b=trk.bus, L=level(T,now), on=now>=T.dep, done=now>=T.arr, fin=onward(T.arr,false)[0], w=[];
-  const set=(v,g,d)=>{$('verb').textContent=v;$('big').textContent=g;$('detail').textContent=d}, left=v=>v<60e3?'< 1 min':mins(v), where=S[trip().d][0];
+  const set=(v,g,d)=>{$('verb').textContent=v;$('big').textContent=g;rich(d)}, left=v=>v<60e3?'< 1 min':mins(v), where=S[trip().d][0];
   const go=known, nx=linksOf().map(l=>({l,x:go(l).find(x=>!x.off&&x.dep>=now&&x.arr>=T.arr)})).filter(o=>o.x).sort((p,q)=>p.x.dep-q.x.dep)[0];
   if(done) nx?set(`Arrivé. Prochain ${nx.l.name} dans`,left(nx.x.dep-now),`Départ à ${hm(nx.x.dep)}, ${nx.l.to} vers ${hm(nx.x.dep+nx.l.ride*60e3)}`):set('Vous êtes arrivé à',hm(T.arr),where);
   else if(on) set('Dans le T4, arrivée dans',left(T.arr-now),`${where} vers ${hm(T.arr)}`);
@@ -428,6 +467,7 @@ function drawTrack(now){
   if(w.length){$('why').textContent=w.join(' ');$('why').hidden=false}
   if(!done) duo($('big').textContent,`Arrivée ${goalOf()}`,homeAt(T.arr));
   $('stop').hidden=false; $('miss').hidden=done;
+  if(on?linksOf().length:BOARDS[trip().o]){$('hub').hidden=false;$('hub').textContent={bondy:'Arrivée à la gare de Bondy',mairie:'Arrivée à la Mairie'}[on?trip().d:trip().o]||'Arrivée'}
 }
 function drawWays(now){
   const box=$('ways'), W=best(now,'walk'), T=W?{pick:W.tram}:target(now), Q=best(now,'bus'), B=Q&&{...Q}, sel=plan(now).B?'bus':'walk'; box.hidden=!fed()||!last||(!B&&!T.pick); if(box.hidden) return;
@@ -509,7 +549,62 @@ function target(now){
 }
 function reset(i,b){cur=i;bd=b;asap=false;via='auto';kept='';change=before=prevB=bestOld=null;connAt=last=0;Z={};conn={};buses=[];trams=[];seen={};told={};dealt={};open.clear();snapNow={};snapOld={};err='';clearRescue();$('altlist').replaceChildren();$('planlist').replaceChildren();planDefaults()}
 function show(i,b){reset(i,b);draw();load()}
+let hubOld=null;
+// Arrivé au terminus du T4 : toutes les correspondances à venir, comparées à la marche.
+function drawHub(now){
+  const t=trip(), home=t.d==='bondy', base=trk.hub||trk.tram.arr, ww=home?t.e:cfg.trips[2].w, goal=home?'chez vous':'au CAT', at0=now+ww*60e3, opts=[];
+  for(const l of linksOf()) for(const x of known(l).filter(x=>x.dep>now-20e3&&x.dep<now+75*60e3).slice(0,4)){
+    const m=home?cfg.home[l.k]:cfg.feed.far, end=x.dep+l.ride*60e3; opts.push({id:l.k+(x.id||x.dep),l,x,m,end,at:m===''?Infinity:end+m*60e3,w:+m||0,tight:x.dep-base<CHANGE*60e3})}
+  opts.sort((a,b)=>a.x.dep-b.x.dep);
+  const walk={id:'walk',at:at0,w:ww}; let best=[walk,...opts.filter(o=>!o.x.off&&!o.tight&&o.at<Infinity&&o.x.dep>=now)].sort((a,b)=>cost(a)-cost(b))[0];
+  const same=hubOld&&opts.concat(walk).find(o=>o.id===hubOld.id); if(same&&!same.x?.off&&!(same.x?.dep<now)&&cost(same)-cost(best)<60e3) best=same;
+  if(hubOld&&hubOld.id!==best.id&&hubOld.dep>now&&hubOld.last!==last){change={t:best.l?`Nouveau conseil : ${best.l.name} de ${hm(best.x.dep)}.`:'Nouveau conseil : continuez à pied.',at:now};$('change').textContent=change.t;$('change').hidden=false;if(alertOn) beep()}
+  hubOld={id:best.id,dep:best.x?.dep||Infinity,last};
+  const w=[], gain=Math.round((at0-best.at)/60e3), left=best.x&&best.x.dep-now;
+  $('verb').textContent=best.l?`Prenez le ${best.l.name}, départ dans`:'Le plus rapide : à pied'; duo(best.l?left<60e3?'< 1 min':mins(left):`${ww} min`,`Arrivée ${goal}`,best.at);
+  $('detail').textContent=best.l?`${best.l.name.replace(/^b/,'B')} de ${hm(best.x.dep)} · ${best.l.to} ${hm(best.end)}, puis ${best.m} min à pied`:home?'Depuis la gare de Bondy, en partant maintenant':'Depuis la Mairie, en partant maintenant';
+  if(best.l){const L=lvl(best.x,now); $('state').className='k-'+L[2]; $('state').replaceChildren(icon(L[2]),el('span','',L[1])); $('state').hidden=false; $('limit').hidden=false; $('limit').textContent=gain>0?`${gain} min de moins qu'à pied.`:`${ww-best.w} min de marche en moins.`}
+  if(home&&(cfg.home.rer===''||cfg.home.bus==='')) w.push('Indiquez vos temps de marche dans Réglages pour comparer les correspondances.');
+  if(!home&&t.e) w.push(`Si vous restez près de la Mairie : à destination en ${t.e} min.`);
+  if(now-Math.min(last,connAt)>150e3) w.push('Données anciennes, en attente d\'actualisation.');
+  if(w.length){$('why').textContent=w.join(' ');$('why').hidden=false}
+  $('listtitle').textContent=home?'Correspondances à Bondy':'Correspondances à la Mairie'; $('count').textContent=''; $('walkrow').hidden=$('share').hidden=$('list').hidden=$('links').hidden=true; $('deal').hidden=true; $('board').hidden=false;
+  const ul=el('ul'), tag=o=>o===best?el('span','tag',wet()?'Conseillé':'Le plus tôt'):null, add=(n,o)=>{const li=el('li');if(o===best) n.classList.add('pick');li.append(n);ul.append(li)};
+  add(line3('div',hm(now),'maintenant',[chainOf(el('span','st','À pied')),el('small','',`${ww} min de marche`)],hm(at0),tag(walk)||`en ${ww} min`),walk);
+  for(const o of opts){
+    const {x,l}=o, L=lvl(x,now), ch=chainOf(sign(l)), i=el('span','info2'), st=el('span','st k-'+L[2]), u=upd('h'+o.id,x.dep)||upd('hs'+o.id,L[0]), sub=el('span','sub'); ch.append(el('span','',l.to));
+    st.append(icon(L[2]),short(L[1])); i.append(st); if(u) i.append(u);
+    if(x.off){const n=line3('div',hm(x.aim||x.dep),'',[ch,i],'');n.classList.add('off');add(n);continue}
+    const n=line3('div',hm(x.dep),x.dep-now<60e3?'imminent':`dans ${mins(x.dep-now)}`,[ch,i],hm(o.m===''?o.end:o.at),tag(o)||(o.m===''?l.to:`en ${mins(Math.max(0,o.at-now))}`));
+    if(o.tight) sub.append(el('small','','Très juste : moins de 2 min pour changer')); else if(o.at<at0-59e3) sub.append(el('small','st k-live',`${Math.round((at0-o.at)/60e3)} min de moins qu'à pied`)); if(sub.childNodes.length) n.append(sub);
+    if(o.tight||o.at>at0+15*60e3) n.classList.add('weak'); add(n,o)}
+  $('board').replaceChildren(cols('Départ','Trajet',`Arrivée ${goal}`),ul,...(opts.length?[]:[el('p','dim','Aucune correspondance annoncée dans l\'heure.')]));
+  $('stop').hidden=false; if(trk.hub&&now<trk.tram.arr+5*60e3){$('hub').hidden=false;$('hub').textContent='Pas encore arrivé';$('hub').className='alt'}
+  freshness(now);
+}
+let sDir='', sDay='', sOpen='';
+function drawStats(now){
+  const box=$('stats'), o=sDir||(place().o==='mairie'?'mairie':'bondy'), w=new Date(now).getDay(), day=sDay||(kind(w)===1?'sem':''+w), focus=document.activeElement?.dataset?.st;
+  const okDay=day==='all'?()=>true:day==='sem'?d=>kind(d)===1:d=>d===+day, all=tally(o,okDay,()=>true);
+  const go=(k,f)=>e=>{f(e);drawStats(Date.now())}, two=el('div','two');
+  for(const [k,n] of [['bondy','Depuis Bondy'],['mairie','Depuis Clichy']]){const b=el('button',o===k?'on':'',n);b.dataset.st=k;b.setAttribute('aria-pressed',o===k);b.onclick=go(k,()=>{sDir=k;sOpen=''});two.append(b)}
+  const sel=el('select'); sel.dataset.st='day'; sel.setAttribute('aria-label','Jour'); sel.append(new Option('Tous les jours','all'),new Option('Du lundi au vendredi','sem'),...[1,2,3,4,5,6,0].map(d=>new Option(DAYS[d][0].toUpperCase()+DAYS[d].slice(1),d))); sel.value=day; sel.onchange=go('day',()=>{sDay=sel.value;sOpen=''}); sel.style.cssText='width:100%;margin-top:8px';
+  const out=[el('h2','','Fiabilité du T4 selon l\'heure'),two,sel], pc=v=>Math.round(v/all.n*100);
+  if(!all.n) out.push(el('p','dim','Aucun relevé pour ce choix. Les statistiques se construisent pendant que l\'application est ouverte.'));
+  else{
+    out.push(el('p','st',`${pc(all.ok)} % des T4 à l'heure`),el('p','dim',`${all.n} T4 relevé${all.n>1?'s':''} sur ${all.days.size} jour${all.days.size>1?'s':''}.${all.days.size<3||all.n<20?' Encore trop peu pour conclure.':''}`));
+    const key=el('div','key'); ['À l\'heure',`Retard de ${LATE} min ou plus`,'Supprimé ou non suivi'].forEach((t,i)=>{const e=el('span');e.append(el('i','c'+i),t);key.append(e)}); out.push(key);
+    for(let h=0;h<24;h++){const R=tally(o,okDay,m=>Math.floor(m/60)===h); if(!R.n) continue;
+      const b=el('button','hour'), st=el('span','stack'), v=[R.ok,R.late,R.ns+R.off], t=`${R.n} T4 : ${[[R.ok,'à l\'heure'],[R.late,'en retard'],[R.ns,'non suivi'+(R.ns>1?'s':'')],[R.off,'supprimé'+(R.off>1?'s':'')]].filter(x=>x[0]).map(x=>x.join(' ')).join(', ')}`;
+      v.forEach((n,i)=>{if(n){const e=el('i','c'+i);e.style.flex=n;st.append(e)}}); b.append(el('span','',`${h} h`),st,el('span','',R.n<4?'–':Math.round(R.ok/R.n*100)+' %'));
+      b.dataset.st='h'+h; b.title=t; b.setAttribute('aria-label',`${h} h, ${t}`); b.setAttribute('aria-expanded',sOpen==='h'+h); b.onclick=go('',()=>{sOpen=sOpen==='h'+h?'':'h'+h}); out.push(b); if(sOpen==='h'+h) out.push(el('small','',t+'.'))}
+    out.push(el('p','dim','Part des T4 à l\'heure. Touchez une heure pour le détail ; « – » : moins de 4 relevés.'));
+  }
+  box.replaceChildren(...out); if(focus) [...box.querySelectorAll('[data-st]')].find(e=>e.dataset.st===focus)?.focus({preventScroll:true});
+}
+function showUsual(x){const u=usual(x,place().o); $('rel').hidden=!u; if(u) $('rel').textContent=u.t}
 function freshness(now){
+  if(document.activeElement?.tagName!=='SELECT') drawStats(now);
   const h=t=>new Date(t).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris'}), n=document.querySelectorAll('main .upd').length;
   $('fresh').replaceChildren((err?err+' ':'')+(now-last>150e3?'Attention, données anciennes, relevées à ':'Actualisé à ')+h(last)+(now-connAt>90e3&&connAt<last?`. Correspondances relevées à ${h(connAt)}`:''));
   if(n) $('fresh').append(' ',el('span','upd',`${n} info${n>1?'s':''} mise${n>1?'s':''} à jour`));
@@ -568,6 +663,8 @@ function line3(tag,a,a2,mid,b,b2){
 const chainOf=(...c)=>{const e=el('span','chain'); c.filter(Boolean).forEach((x,i)=>{if(i) e.append(el('i','','›')); e.append(x)}); return e};
 const badge=(cls,t)=>el('span','sign t '+cls,t);
 const short=t=>t.replace(/^Confirmé, (.)/,(m,c)=>c.toUpperCase());
+// Met en valeur l'heure du T4 dans une phrase.
+const rich=t=>$('detail').replaceChildren(...t.split(/(T4 de \d\d:\d\d)/).map((x,i)=>i%2?el('b','',x):x));
 function duo(left,label,at){const to=el('span','to'); to.append(el('small','',label),hm(at)); $('big').className='duo'; $('big').replaceChildren(el('span','',left),to)}
 const goalOf=()=>trip().d==='bondy'?'chez vous':trip().e?'à destination':S[trip().d][0];
 // Pages trajet : une ligne par T4, de l'heure où partir à l'arrivée finale.
@@ -589,6 +686,7 @@ function tripRow(x,now,pick,B){
     const m=l.k==='cat'?cfg.feed.far:cfg.home[l.k], f=y.dep+l.ride*60e3; step.push([hm(y.dep),`${main?'':back?'Ou ':'Puis '}${l.name}${y.live?'':' (théorique)'}, ${d} min d'attente : ${l.to} ${hm(f)}${m===''?'':`, ${back?'chez vous':'au CAT'} ${hm(f+m*60e3)}`}`]);
   }
   const w=onward(x.arr,false).find(o=>o.k==='walk'); step.push([hm(w.at),`${back?'Chez vous':'Au CAT'}, en marchant ${w.w} min`]);
+  const us=usual(x,t.o); if(us) step.push(['Fiabilité',us.t]);
   expand(n,x.id,step); li.append(n); return li;
 }
 function drawBoard(now){
@@ -597,7 +695,7 @@ function drawBoard(now){
   $('listtitle').textContent=B.title; $('count').textContent='';
   const head=el('div','cols'); head.append(el('span','','Départ'),el('span','','Trajet'),el('span','',`Arrivée ${home?hr===''?'Noisy':'chez vous':cat?'au CAT':'Mairie'}`));
   const ul=el('ul'); ul.append(...rows.map(r=>{
-    const {x,L}=r, T=r.R?.then, dead=['off','gone'].includes(L[0]), li=el('li'), n=el('button','run'); n.dataset.run=r.id;
+    const {x,L}=r, T=r.R?.then, dead=['off','gone'].includes(L[0]), li=el('li'), n=el('button','run'+(r.name==='T4'?' is4':'')); n.dataset.run=r.id;
     const from=el('span'), mid=el('span'), end=el('span','end'), chain=el('span','chain'), st=el('span','info2'), sub=el('span','sub'); n.append(from,mid,end,sub); li.append(n);
     from.append(el('b','',hm(x.dep))); chain.append(el('span','sign '+r.cls,r.sign)); mid.append(chain);
     const u=upd('d'+r.id,x.dep)||(x.st?upd('s'+r.id,L[0]):null);
@@ -628,6 +726,7 @@ function drawBoard(now){
     else if(r.at<Infinity) end.append(el('small','',`en ${mins(Math.max(0,r.at-x.dep))}`));
     if(!r.ok||r.wait) n.classList.add('weak');
     if(r.ok&&r.wait) sub.append(el('small','',`Le ${r.wait.name} de ${hm(r.wait.x.dep)} arrive avant`));
+    const us=r.name==='T4'&&usual(x,B.o); if(us) step.push(['Fiabilité',us.t]);
     expand(n,r.id,step);
     return li}));
   if(!rows.length) ul.append(el('li','dim','Aucun départ annoncé.'));
@@ -638,20 +737,22 @@ function drawBoard(now){
   if(best){
     const {x,L,y,R}=best, w=[];
     $('verb').textContent=best.only?'Prochain T4 dans':`Le plus rapide : ${best.name} dans`; const to=el('span','to'); to.append(el('small','',`Arrivée ${goal}`),hm(best.at)); $('big').className='duo'; $('big').replaceChildren(el('span','',x.dep-now<60e3?'< 1 min':mins(x.dep-now)),to);
-    $('detail').textContent=`${best.name} de ${hm(x.dep)}`+(y?`, puis ${R.then.name} de ${hm(y.dep)} ${R.in}`:best.how==='à pied'?'':best.how||'');
+    rich(`${best.name} de ${hm(x.dep)}`+(y?`, puis ${R.then.name} de ${hm(y.dep)} ${R.in}`:best.how==='à pied'?'':best.how||''));
     $('state').className='k-'+L[2]; $('state').replaceChildren(icon(L[2]),el('span','',L[1])); $('state').hidden=false;
+    if(best.name==='T4') showUsual(x);
     if(y&&!y.live) w.push(`Le ${R.then.name} est à l'horaire théorique, pas encore confirmé.`);
     if(best.name==='T4'&&outage(x.dep,best.arr)) w.push('Une interruption du T4 est annoncée sur ce créneau, voir Trafic.');
     if(now-last>150e3) w.push('Données anciennes, en attente d\'actualisation.');
     if(w.length){$('why').textContent=w.join(' ');$('why').hidden=false}
   }else{$('verb').textContent=rows.length?'Aucun départ confirmé':'Aucun départ annoncé';$('big').textContent='--:--';$('detail').textContent='Voir Trafic et Sans le T4.'}
+  if(trk){$('hub').hidden=false;$('hub').textContent=`Reprendre le suivi du T4 de ${hm(trk.tram.dep)}`}
   showDeals(deals.sort((a,b)=>a.dep-b.dep)); freshness(now);
 }
 const outage=(a,b)=>reports.find(r=>r.none&&r.per.some(p=>a<p[1]&&b>p[0]));
 function draw(){
   const now=Date.now(), t=trip(), W=$('why'); W.hidden=true; $('big').className='';
-  if(trk&&now>trk.tram.arr+20*60e3) endTrack();
-  const go1=!bd&&!!trk&&trk.cur===cur; for(const i of ['habit','state','limit','start','stop','miss','change']) $(i).hidden=true; $('gauge').hidden=$('links').hidden=$('ways').hidden=true;
+  if(trk&&now>trkEnd()) endTrack();
+  const go1=!bd&&!!trk&&trk.cur===cur; for(const i of ['habit','state','limit','start','stop','miss','change','hub','rel']) $(i).hidden=true; $('hub').className=''; $('gauge').hidden=$('links').hidden=$('ways').hidden=true;
   $('rain').setAttribute('aria-pressed',wet()); $('walkrow').hidden=$('share').hidden=$('planbox').hidden=!!bd; $('deal').hidden=true; $('board').hidden=!bd; $('list').hidden=!!bd; $('refresh').textContent=busy?'En cours…':'Actualiser';
   const tab=(n,on,c,f)=>{const b=el('button',c,n);b.setAttribute('aria-pressed',on);b.onclick=f;return b};
   $('tabs').replaceChildren(...cfg.trips.map((x,i)=>tab(x.n,!bd&&i===cur,'',()=>show(i,''))),...Object.entries(BOARDS).map(([k,B])=>tab(B.n,bd===k,'halt',()=>show(B.cur,k))));
@@ -670,13 +771,14 @@ function draw(){
   drawLinks(pick,now,B); if(!go1){drawGauge(pick,now,go,end);drawWays(now)}
   $('walkrow').hidden=go1;
   if(pick){const g=B?Math.round((pick.dep-B.bus.arr)/60e3):0, D=dealsAt(pick,now); if(B&&B.bus.live&&isLive(pick,now)&&g>=CHANGE&&g<DEAL) D.unshift({k:'f'+B.bus.id+pick.id,t:`623 de ${hm(B.bus.dep)} puis T4 de ${hm(pick.dep)} : ${g} min d'attente`}); showDeals(D)}
-  if(go1) drawTrack(now);
+  if(go1){if(inHub(now)) return drawHub(now); drawTrack(now)}
   else if(pick){
+    showUsual(pick);
     $('start').hidden=false;
     const L=level(pick,now), wait=go-now;
     $('verb').textContent=wait>60e3?`Partez dans ${mins(wait)}, à`:now<end-30e3?'Partez maintenant, départ conseillé à':'Dépêchez-vous, départ conseillé à'; $('big').textContent=hm(go)
     duo(hm(go),`Arrivée ${goalOf()}`,door(pick));
-    $('detail').textContent=(B?`623 de ${hm(B.bus.dep)} à Parc des Sports, puis T4`:'T4')+` de ${hm(pick.dep)}`+(t.e?` · ${S[t.d][0]} vers ${hm(pick.arr)}`:'');
+    rich((B?`623 de ${hm(B.bus.dep)} à Parc des Sports, puis T4`:'T4')+` de ${hm(pick.dep)}`+(t.e?` · ${S[t.d][0]} vers ${hm(pick.arr)}`:''));
     $('state').className='k-'+L[2]; $('state').replaceChildren(icon(L[2]),el('span','',L[1])); $('state').hidden=false;
     if(lim){const late=Math.ceil((door(pick)-lim)/60e3); $('limit').hidden=false;
       $('limit').textContent=late>0?`Limite de ${t.a} dépassée de ${late} min : aucun T4 fiable ne permet de la tenir.`:`Limite de ${t.a} tenue.`+(lastOk&&lastOk!==pick&&!B?` Dernier départ possible : ${hm(lastOk.dep-lead())}, tram de ${hm(lastOk.dep)}.`:B?'':' C\'est le dernier départ possible.')}
@@ -725,6 +827,11 @@ $('rain').onclick=()=>{rain=wet()?0:Date.now();kept='';before=null;told={};try{l
 try{rain=+localStorage.t4rain||0;toCat=!!localStorage.t4cat}catch{}
 $('start').onclick=()=>{const now=Date.now(), p=last&&plan(now); if(!p?.pick) return;
   trk={cur,tram:p.pick,bus:p.B?.bus||null,t0:now+walkMs()}; change=null; keep(); clearRescue(); draw(); scrollTo({top:0})};
+// Avant le départ du T4 : tous les départs de la gare où l'on arrive. Ensuite : les correspondances à l'arrivée.
+$('hub').onclick=()=>{const now=Date.now(); if(bd) return show(trk.cur,'');
+  if(trk.hub){trk.hub=0;keep();draw();return}
+  if(now<trk.tram.dep){const o=trip().o;show(BOARDS[o].cur,o);return scrollTo({top:0})}
+  trk.hub=now;hubOld=null;change=null;keep();draw();load();scrollTo({top:0})};
 $('stop').onclick=()=>{endTrack();draw();rescue()};
 $('miss').onclick=()=>{const id=missed=trk.tram.id;const o=trip().o;endTrack();if(BOARDS[o]) return show(BOARDS[o].cur,o);trams=trams.filter(x=>x.id!==id);delete seen[id];draw();load()};
 $('refresh').onclick=()=>{load();traffic()};
@@ -835,17 +942,19 @@ function planDefaults(){
   $('pday').value=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`; $('pmode').value='dep';
   const [a,b]=(t.h||'17:00').split(':'), x=new Date(d.setHours(a,b,0,0)-(t.h?full():0)); $('ptime').value=p2(x.getHours())+':'+p2(x.getMinutes());
 }
-try{const k=JSON.parse(localStorage.t4trk||'null'); if(k?.tram&&cfg.trips[k.cur]&&Date.now()<k.tram.arr+20*60e3){trk=k;cur=k.cur}}catch{}
+try{const k=JSON.parse(localStorage.t4trk||'null'); if(k?.tram&&cfg.trips[k.cur]&&Date.now()<Math.max(k.hub||0,k.tram.arr)+40*60e3){trk=k;cur=k.cur}}catch{}
 planDefaults();
 // 2 à 4 appels par minute, page visible seulement : loin du quota gratuit de 1 000 appels par jour.
 setInterval(()=>{if(!document.hidden||alertOn) load()},60e3);
 setInterval(()=>{if(!document.hidden) traffic()},300e3);
 setInterval(draw,10e3);
+// À la correspondance, chaque minute compte : une actualisation toutes les 30 s.
+setInterval(()=>{if(!document.hidden&&trk&&!bd&&inHub(Date.now())&&Date.now()-last>25e3) load()},30e3);
 // À chaque réouverture : données fraîches ; après une longue absence, retour sur Aller.
 let woke=0;
 function wake(){
   const now=Date.now(); if(document.hidden||now-woke<2000) return; woke=now;
-  if(!(trk&&now<trk.tram.arr+20*60e3)&&away&&now-away>45*60e3&&!$('set').open)reset(0,'')
+  if(!(trk&&now<trkEnd())&&away&&now-away>45*60e3&&!$('set').open)reset(0,'')
   away=0; load(); if(now-lastTraffic>60e3) traffic(); if(alertOn) awake();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden) away=Date.now(); else wake()});
