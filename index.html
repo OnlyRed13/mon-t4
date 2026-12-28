@@ -75,11 +75,23 @@ ul{list-style:none;margin:0;padding:0}
 #change{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fff;color:#17140d;font-weight:700}
 .tag{display:inline-block;background:var(--ok);color:var(--on);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.act button{flex:1 1 auto}
-#deal{margin:12px 0 0;padding:8px 14px;border-radius:10px;background:#0b6b3a;color:#fff;font-weight:600}#deal p{margin:0}
+#deal{margin:12px 0 0;padding:8px 14px;border-radius:10px;background:#0b6b3a;color:#fff;font-weight:600}#deal p{margin:0;font-weight:500}#deal p:first-child{font-weight:700}
 .upd{display:inline-flex;align-items:center;gap:5px;color:var(--upd);font-size:13px;font-weight:700;white-space:nowrap}.upd::before{content:"";width:7px;height:7px;border-radius:9px;background:currentColor}
 .fresh{box-shadow:inset 3px 0 var(--upd);padding-left:9px!important}.tram.pick.fresh{padding-left:12px!important}
 .cx{grid-column:2/-1;font-size:14px;line-height:1.5}.cx .sign{font-size:13px;padding:1px 7px;margin-right:6px}.tram .cx b{font-size:16px}.cx .tag{margin-left:6px}
-#board h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:24px 0 0}.sign.t4{background:var(--t4);color:#17140d}.sign.b603{background:#7a5a00}
+#big.duo{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:clamp(42px,14vw,64px)}#big.duo small{display:block;font-size:15px;font-weight:600;letter-spacing:0;line-height:1.3}#big.duo .to{text-align:right;font-size:.72em}
+.cols,.run{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:2px 12px;text-align:left}
+.cols{color:var(--dim);font-size:13px;font-weight:600;padding:12px 0 6px;border-bottom:2px solid var(--ink)}.cols :last-child{text-align:right}
+#board li{border-bottom:1px solid var(--line)}
+.run{width:100%;border:0;border-radius:0;background:none;padding:12px 0;font-weight:400;align-items:start}
+.run b{font-size:21px;line-height:1.25;font-variant-numeric:tabular-nums;display:block}.run small{font-size:14px;color:var(--dim);display:block}
+.run>span:first-child small{white-space:nowrap;font-size:13px}.run .sub{grid-column:2/-1}.run .end{text-align:right}.run .chain{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:26px}.run .chain i{font-style:normal;color:var(--dim)}.run .sign{font-size:13px;padding:2px 7px}
+.run .info2{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:14px;margin-top:3px}
+.run .info2 svg{width:16px;height:16px;display:block}.run .info2 .st{display:inline-flex;align-items:center;gap:5px}
+.run.off{padding:7px 0}.run.off b{font-size:16px;text-decoration:line-through;color:var(--dim)}.run.weak .end b{color:var(--dim);font-weight:500}
+.run.pick{width:calc(100% + 24px);background:var(--soft);padding-inline:12px;border-radius:10px;box-shadow:inset 0 0 0 2px var(--ok)}
+.steps{grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;font-size:14px}.steps span:nth-child(odd){font-weight:700;font-variant-numeric:tabular-nums}
+.sign.t4{background:var(--t4);color:#17140d}.sign.b603{background:#7a5a00}
 #rain[aria-pressed=true]{background:#174a7c;color:#fff;border-color:#174a7c}
 #start,#stop{background:#17140d;color:#fff;border-color:#17140d}
 #chip{display:block;margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--bad);color:var(--bad);font-weight:600;text-decoration:none}
@@ -213,7 +225,7 @@ const DEF={v:2,key:'',link:{rer:[3,6],bus:[5,10],cat:[2,8]},home:{rer:'',bus:''}
  {n:'Retour CAT',o:'mairie',d:'bondy',w:17,m:3,h:'18:20',a:'',e:16,feed:true}]};
 let cfg=DEF; try{const c=JSON.parse(localStorage.t4||'{}');cfg=c.v===2?{...DEF,...c}:{...DEF,key:c.key||''};cfg.link={...DEF.link,...cfg.link};cfg.trips=cfg.trips.map((t,i)=>({...DEF.trips[i],...t}))}catch{}
 const save=()=>{try{localStorage.t4=JSON.stringify(cfg)}catch{}};
-let cur=0, bd='', Z={}, prevB=null, connAt=0, snapNow={}, snapOld={}, dealt={}, bestOld=null, busy=false, lastTraffic=0, away=0, auto={}, trams=[], last=0, err='', reports=[], alertOn=false, conn={}, theo={}, buses=[], via='auto', kept='', change=null, before=null, trk=null, missed='', rain=0, told={}, lock=null, ctx=null, seq=0, seen={}, asap=false;
+let cur=0, bd='', Z={}, prevB=null, connAt=0, snapNow={}, snapOld={}, dealt={}, bestOld=null, open=new Set(), busy=false, lastTraffic=0, away=0, auto={}, trams=[], last=0, err='', reports=[], alertOn=false, conn={}, theo={}, buses=[], via='auto', kept='', change=null, before=null, trk=null, missed='', rain=0, told={}, lock=null, ctx=null, seq=0, seen={}, asap=false;
 const trip=()=>cfg.trips[cur], place=()=>bd?BOARDS[bd]:trip();
 const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
 const mins=ms=>{const m=Math.floor(ms/60e3);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
@@ -493,7 +505,7 @@ function target(now){
   if(i<0) return {pick:ok.find(x=>level(x,now)[0]==='doubt'),skipped:[],unsure:true,L,last};
   return {pick:ok[i],skipped:ok.slice(0,i),L,last};
 }
-function reset(i,b){cur=i;bd=b;asap=false;via='auto';kept='';change=before=prevB=bestOld=null;connAt=last=0;Z={};conn={};buses=[];trams=[];seen={};told={};dealt={};snapNow={};snapOld={};err='';clearRescue();$('altlist').replaceChildren();$('planlist').replaceChildren();planDefaults()}
+function reset(i,b){cur=i;bd=b;asap=false;via='auto';kept='';change=before=prevB=bestOld=null;connAt=last=0;Z={};conn={};buses=[];trams=[];seen={};told={};dealt={};open.clear();snapNow={};snapOld={};err='';clearRescue();$('altlist').replaceChildren();$('planlist').replaceChildren();planDefaults()}
 function show(i,b){reset(i,b);draw();load()}
 function freshness(now){
   const h=t=>new Date(t).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris'}), n=document.querySelectorAll('main .upd').length;
@@ -501,76 +513,100 @@ function freshness(now){
   if(n) $('fresh').append(' ',el('span','upd',`${n} info${n>1?'s':''} mise${n>1?'s':''} à jour`));
 }
 // Petite alerte : correspondance rentable. Sonne une fois si l'alerte est active.
-function showDeals(L){
+function showDeals(L,head){
   if(Date.now()-connAt>150e3) L=[]; // correspondances trop anciennes : pas d'alerte
-  $('deal').hidden=!L.length; $('deal').replaceChildren(...L.slice(0,2).map(d=>el('p','',d.t)));
+  $('deal').hidden=!L.length; $('deal').replaceChildren(...(head&&L.length?[el('p','',head)]:[]),...L.slice(0,2).map(d=>el('p','',d.t)));
   const fresh=L.filter(d=>!dealt[d.k]); for(const d of L) dealt[d.k]=1; if(fresh.length&&alertOn) beep();
 }
 const isLive=(x,now)=>level(x,now)[0]==='live'&&!x.cut;
 const dealsAt=(x,now)=>!isLive(x,now)?[]:linksOf().map(l=>({l,q:deal(l,x.arr)})).filter(o=>o.q).map(({l,q})=>({k:x.id+l.k+q.x.id,t:`Correspondance rentable : ${l.name} de ${hm(q.x.dep)}, ${q.d} min après le T4 de ${hm(x.dep)}${q.d<cfg.link[l.k][0]?' (serré)':''}.`}));
 // ---- Pages « Arrêt »
 const lvl=(x,now)=>x.off?['off','Supprimé','off']:!x.live||!x.st?['sched','Horaire théorique','sched']:level(x,now);
-function cxLine(key,cls,sg,x,d,txt,sure){
-  const e=el('span','cx'), g=el('span','sign '+cls,sg); e.append(g,el('b','',hm(x.dep)),` · ${d} min d'attente · ${txt}${x.live?'':' · théorique'}`);
-  if(sure&&x.live&&d<DEAL) e.append(el('span','tag','Rentable')); const u=upd(key,x.dep); if(u) e.append(' ',u); return e;
-}
 function boardData(now){
   const B=BOARDS[bd], home=bd==='mairie', hr=cfg.home.rer, out=[];
-  const tr=trams.filter(x=>x.dep>now-20e3).slice(0,4).map(x=>{
+  const tr=trams.filter(x=>x.dep>now-20e3).map(x=>{
     const L=level(x,now), dead=['off','gone'].includes(L[0]), cx=dead?[]:linksOf().map(l=>{const q=deal(l,x.arr), n=link(l,x.arr); return {l,x:q?q.x:n.next,d:q?q.d:n.gap}}).filter(o=>o.x);
-    let at=x.arr, w=0, how=''; if(home&&!dead){
-      if(hr!==''){const o=onward(x.arr,false)[0]; at=o.at; w=o.w; how=o.k==='walk'?' à pied depuis Bondy':` avec le ${o.l.name}`}
-      else{const q=cx.find(o=>o.l.k==='rer'); at=q?q.x.dep+q.l.ride*60e3:Infinity; how=' avec le RER E'}}
-    return {id:x.id,x,L,ok:good(x,now)&&!x.cut,arr:x.arr,cx,at,w,how,name:'T4'}});
+    let at=x.arr, w=0, how='', k=''; if(home&&!dead){
+      if(hr!==''){const o=onward(x.arr,false)[0]; at=o.at; w=o.w; k=o.k; how=o.k==='walk'?', puis à pied depuis Bondy':`, puis ${o.l.name}`}
+      else{const q=cx.find(o=>o.l.k==='rer'); at=q?q.x.dep+q.l.ride*60e3:Infinity; k='rer'; how=', puis RER E'}}
+    return {id:x.id,x,L,ok:good(x,now)&&!x.cut,arr:x.arr,cx,at,w,how,k,name:'T4',sign:'T4',cls:'t4',to:S[B.d][0]}});
   out.push({sign:'T4',cls:'t4',title:home?'vers Bondy':'vers Clichy - Mairie',to:S[B.d][0],rows:tr});
   for(const R of B.routes){
-    const nxt=leg(R.then), rows=leg(R).filter(x=>x.dep>now-20e3).slice(0,3).map(x=>{
+    const nxt=leg(R.then), rows=leg(R).filter(x=>x.dep>now-20e3&&x.dep<now+150*60e3).map(x=>{
       const L=lvl(x,now), d=y=>Math.round((y.arr-x.fin)/60e3), can=nxt.filter(y=>d(y)>=CHANGE&&d(y)<=60), y=x.off?null:can.find(y=>!y.off), lost=y&&can.find(z=>z.off&&z.dep<y.dep);
-      return {id:x.id||R.name+x.dep,x,L,ok:!x.off&&!!y,arr:x.fin,y,d:y&&d(y),lost,at:y?y.fin+(home&&hr!==''?hr*60e3:0):Infinity,w:home&&hr!==''?+hr:0,name:R.name}});
+      return {id:x.id||R.name+x.dep,x,L,ok:!x.off&&!!y,arr:x.fin,y,d:y&&d(y),lost,at:y?y.fin+(home&&hr!==''?hr*60e3:0):Infinity,w:home&&hr!==''?+hr:0,name:R.name,sign:R.sign,cls:R.cls,to:R.to,R}});
     out.push({R,sign:R.sign,cls:R.cls,title:`vers ${R.to}, ${R.via}`,to:R.to,rows});
   }
   const best=out.flatMap(o=>o.rows.map(r=>({...r,R:o.R}))).filter(r=>r.ok&&r.at<Infinity&&r.x.dep>=now).sort((a,b)=>cost(a)-cost(b)||a.x.dep-b.x.dep)[0]
     ||tr.filter(r=>r.ok&&r.x.dep>=now).map(r=>({...r,at:r.arr,how:'',only:true}))[0];
-  return {out,best,home,hr};
+  // Liste unique : une heure de départs (au moins 4), sans dépasser 12 lignes.
+  const all=out.flatMap(o=>o.rows).sort((a,b)=>a.x.dep-b.x.dep), rows=all.filter((r,i)=>i<4||r.x.dep<now+3600e3).slice(0,12);
+  // Partir plus tôt pour arriver plus tard : autant attendre.
+  for(const r of rows) if(r.at<Infinity) r.wait=all.filter(q=>q.ok&&q.x.dep>r.x.dep&&q.at<=r.at-60e3).sort((a,b)=>a.at-b.at)[0];
+  return {rows,best,home,hr};
 }
 function compareBoard(now){
   const {best}=boardData(now), o=bestOld; bestOld=best&&{id:best.id,dep:best.x.dep,name:best.name}; if(!o||!best||o.dep<now) return;
   if(o.id!==best.id){change={t:`Meilleur départ : ${best.name} de ${hm(best.x.dep)}, à la place du ${o.name} de ${hm(o.dep)}.`,at:now}; if(alertOn) beep()}
 }
 function drawBoard(now){
-  const {out,best,home,hr}=boardData(now), B=BOARDS[bd], deals=[], goal=best?.only?S[B.d][0]:home?(hr===''?'Noisy-le-Sec':'chez vous'):'Clichy - Mairie';
+  const {rows,best,home,hr}=boardData(now), B=BOARDS[bd], deals=[], goal=best?.only?S[B.d][0]:home?(hr===''?'Noisy-le-Sec':'chez vous'):'Clichy - Mairie';
+  const near={}, focus=document.activeElement?.dataset?.run;
   $('listtitle').textContent=B.title; $('count').textContent='';
-  $('board').replaceChildren(...out.map(o=>{
-    const h=el('h3'), ul=el('ul'); h.append(el('span','sign '+o.cls,o.sign),el('span','',o.title));
-    const near=o.rows.filter(r=>isLive(r.x,now)).slice(0,2);
-    ul.append(...o.rows.map(r=>{
-      const {x,L}=r, dead=['off','gone'].includes(L[0]), li=el('li','tram icon '+L[0]), mid=el('span'), sub=[], b=el('b','',hm(x.dep));
-      mid.append(el('span','st k-'+L[2],L[1])); const u=upd('d'+r.id,x.dep)||(x.st?upd('s'+r.id,L[0]):null); if(u) mid.append(' ',u);
-      if(!dead) mid.append(el('br'),el('small','',`${o.to} vers ${hm(r.arr)}`));
-      if(o.R){ const T=o.R.then;
-        if(r.y){sub.push(cxLine('c'+r.id,T.cls,T.sign,r.y,r.d,`${T.to} ${hm(r.y.fin)}`+(T.more?`, ${T.more[2]} ${hm(r.y.fin2)}`:''),L[0]==='live')); if(r.lost) sub.push(el('small','cx',`Celui de ${hm(r.lost.dep)} est supprimé.`));
-          if(near.includes(r)&&r.y.live&&r.d<DEAL) deals.push({k:r.id+r.y.id,dep:x.dep,t:`Correspondance rentable : ${T.name} de ${hm(r.y.dep)} ${o.R.in}, ${r.d} min après le ${r.name} de ${hm(x.dep)}.`})}
-        else if(!dead) sub.push(el('small','cx',`Aucun ${T.name} dans l'heure qui suit.`));
-      }else{ for(const c of r.cx) sub.push(cxLine('c'+r.id+c.l.k,c.l.k,c.l.sign,c.x,c.d,`${c.l.to} ${hm(c.x.dep+c.l.ride*60e3)}`,isLive(x,now)&&c.d<DEAL)); if(near.includes(r)) deals.push(...dealsAt(x,now).map(d=>({...d,dep:x.dep}))) }
-      if(r.id===best?.id) li.classList.add('pick');
-      li.append(icon(L[2]),b,mid,el('small','',dead?'':x.dep-now<60e3?'imminent':mins(x.dep-now)),...sub); if(li.querySelector('.upd')) li.classList.add('fresh'); return li}));
-    if(!o.rows.length) ul.append(el('li','dim','Aucun départ annoncé.'));
-    const s=el('section'); s.append(h,ul); return s}));
+  const head=el('div','cols'); head.append(el('span','','Départ'),el('span','','Trajet'),el('span','',`Arrivée ${home?hr===''?'Noisy':'chez vous':'Mairie'}`));
+  const ul=el('ul'); ul.append(...rows.map(r=>{
+    const {x,L}=r, T=r.R?.then, dead=['off','gone'].includes(L[0]), li=el('li'), n=el('button','run'); n.dataset.run=r.id;
+    const from=el('span'), mid=el('span'), end=el('span','end'), chain=el('span','chain'), st=el('span','info2'), sub=el('span','sub'); n.append(from,mid,end,sub); li.append(n);
+    from.append(el('b','',hm(x.dep))); chain.append(el('span','sign '+r.cls,r.sign)); mid.append(chain);
+    const u=upd('d'+r.id,x.dep)||(x.st?upd('s'+r.id,L[0]):null);
+    if(dead){n.classList.add('off');n.disabled=true;chain.append(el('span','st k-off',L[1]));if(u) chain.append(u);return li}
+    from.append(el('small','',x.dep-now<60e3?'imminent':'dans '+mins(x.dep-now)));
+    const s1=el('span','st k-'+L[2]); s1.append(icon(L[2]),L[1].replace(/^Confirmé, (.)/,(m,c)=>c.toUpperCase())); st.append(s1); if(u) st.append(u);
+    const live=isLive(x,now)&&(!T||x.live); near[r.name]=(near[r.name]||0)+(live?1:0); const soon=live&&near[r.name]<=2;
+    const line=(y,d,sg,cls,main)=>{ // correspondance : attente, fiabilité, changement
+      const e=el('span','info2'); e.append(el('span','',`${main?'':'ou '}${sg} ${hm(y.dep)}, attente ${d} min${y.live?'':' (théorique)'}`));
+      if(live&&y.live&&d<DEAL) e.append(el('span','tag','Rentable')); const v=upd('c'+r.id+sg,y.dep); if(v) e.append(v); sub.append(e)};
+    const step=[[hm(x.dep),`${r.name} ${home?'à la Mairie de Clichy':'à la gare de Bondy'}`],[hm(r.arr),`Arrivée ${r.to}`]];
+    if(T){
+      if(r.y){const y=r.y; chain.append(el('i','','›'),el('span','sign '+T.cls,T.sign)); mid.append(st); line(y,r.d,T.sign,T.cls,true);
+        if(r.lost) sub.append(el('small','',`${T.name} de ${hm(r.lost.dep)} supprimé`));
+        step.push([hm(y.dep),`${T.name} ${r.R.in}${y.live?'':', horaire théorique'}`],[hm(y.fin),`Arrivée ${T.to}`]); if(T.more) step.push([hm(y.fin2),`Arrivée ${T.more[2]}`]);
+        if(home&&hr!=='') step.push([hm(r.at),`Chez vous, après ${hr} min à pied`]);
+        if(soon&&y.live&&r.d<DEAL) deals.push({k:r.id+y.id,dep:x.dep,t:`${r.name} de ${hm(x.dep)} puis ${T.name} de ${hm(y.dep)} ${r.R.in} : ${r.d} min d'attente`})}
+      else{mid.append(st);sub.append(el('small','',`Aucun ${T.name} dans l'heure à ${r.to}`))}
+    }else{
+      const main=r.cx.find(c=>c.l.k===r.k); if(r.k==='walk') chain.append(el('i','','› à pied')); else if(main) chain.append(el('i','','›'),el('span','sign '+main.l.k,main.l.sign));
+      mid.append(st); if(main) line(main.x,main.d,main.l.sign,main.l.k,true);
+      for(const c of r.cx) if(c!==main&&(live&&c.x.live&&c.d<DEAL)) line(c.x,c.d,c.l.sign,c.l.k);
+      if(r.k==='walk') step.push([hm(r.at),`Chez vous, après ${r.w} min à pied`]);
+      for(const c of r.cx){const m=c.l.k==='cat'?'':cfg.home[c.l.k], e=c.x.dep+c.l.ride*60e3; step.push([hm(c.x.dep),`${c===main?'':'Ou '}${c.l.name}${c.x.live?'':' (théorique)'}, ${c.d} min d'attente : ${c.l.to} ${hm(e)}${m===''?'':`, chez vous ${hm(e+m*60e3)}`}`])}
+      if(soon) deals.push(...dealsAt(x,now).map(d=>({...d,dep:x.dep,t:d.t.replace(/^Correspondance rentable : (.*), (\d+) min après le (T4 de \S+?)( \(serré\))?\.$/,'$3 puis $1 : $2 min d\'attente$4')})));
+    }
+    end.append(el('b','',r.at<Infinity?hm(r.at):'–')); if(r.id===best?.id&&!best.only){n.classList.add('pick');end.append(el('span','tag',wet()?'Conseillé':'Le plus tôt'))}
+    else if(r.at<Infinity) end.append(el('small','',`en ${mins(Math.max(0,r.at-x.dep))}`));
+    if(!r.ok||r.wait) n.classList.add('weak');
+    if(r.ok&&r.wait) sub.append(el('small','',`Le ${r.wait.name} de ${hm(r.wait.x.dep)} arrive avant`));
+    const on=open.has(r.id); n.setAttribute('aria-expanded',on); n.onclick=()=>{on?open.delete(r.id):open.add(r.id);draw()};
+    if(on){const g=el('span','steps'); for(const [a,t] of step) g.append(el('span','',a),el('span','',t)); n.append(g)}
+    return li}));
+  if(!rows.length) ul.append(el('li','dim','Aucun départ annoncé.'));
+  $('board').replaceChildren(head,ul,el('p','dim','Touchez un départ pour voir toutes les étapes.'));
+  if(focus) [...$('board').querySelectorAll('.run')].find(e=>e.dataset.run===focus)?.focus({preventScroll:true});
   if(best){
     const {x,L,y,R}=best, w=[];
-    $('verb').textContent=best.only?'Prochain T4 dans':`Le plus rapide : ${best.name} dans`; $('big').textContent=x.dep-now<60e3?'< 1 min':mins(x.dep-now);
-    $('detail').textContent=`${best.name} de ${hm(x.dep)}`+(y?`, puis ${R.then.name} de ${hm(y.dep)} ${R.in}`:'')+` · ${goal} vers ${hm(best.at)}${best.how||''}`;
+    $('verb').textContent=best.only?'Prochain T4 dans':`Le plus rapide : ${best.name} dans`; const to=el('span','to'); to.append(el('small','',`Arrivée ${goal}`),hm(best.at)); $('big').className='duo'; $('big').replaceChildren(el('span','',x.dep-now<60e3?'< 1 min':mins(x.dep-now)),to);
+    $('detail').textContent=`${best.name} de ${hm(x.dep)}`+(y?`, puis ${R.then.name} de ${hm(y.dep)} ${R.in}`:best.how==='à pied'?'':best.how||'');
     $('state').className='k-'+L[2]; $('state').replaceChildren(icon(L[2]),el('span','',L[1])); $('state').hidden=false;
     if(y&&!y.live) w.push(`Le ${R.then.name} est à l'horaire théorique, pas encore confirmé.`);
     if(best.name==='T4'&&outage(x.dep,best.arr)) w.push('Une interruption du T4 est annoncée sur ce créneau, voir Trafic.');
     if(now-last>150e3) w.push('Données anciennes, en attente d\'actualisation.');
     if(w.length){$('why').textContent=w.join(' ');$('why').hidden=false}
-  }else{$('verb').textContent=out.some(o=>o.rows.length)?'Aucun départ confirmé':'Aucun départ annoncé';$('big').textContent='--:--';$('detail').textContent='Voir Trafic et Sans le T4.'}
-  showDeals(deals.sort((a,b)=>a.dep-b.dep)); freshness(now);
+  }else{$('verb').textContent=rows.length?'Aucun départ confirmé':'Aucun départ annoncé';$('big').textContent='--:--';$('detail').textContent='Voir Trafic et Sans le T4.'}
+  showDeals(deals.sort((a,b)=>a.dep-b.dep),deals.length>1?'Correspondances rentables':'Correspondance rentable'); freshness(now);
 }
 const outage=(a,b)=>reports.find(r=>r.none&&r.per.some(p=>a<p[1]&&b>p[0]));
 function draw(){
-  const now=Date.now(), t=trip(), W=$('why'); W.hidden=true;
+  const now=Date.now(), t=trip(), W=$('why'); W.hidden=true; $('big').className='';
   if(trk&&now>trk.tram.arr+20*60e3) endTrack();
   const go1=!bd&&!!trk&&trk.cur===cur; for(const i of ['habit','state','limit','start','stop','miss','change']) $(i).hidden=true; $('gauge').hidden=$('links').hidden=$('ways').hidden=true;
   $('rain').setAttribute('aria-pressed',wet()); $('walkrow').hidden=$('share').hidden=$('planbox').hidden=!!bd; $('deal').hidden=true; $('board').hidden=!bd; $('list').hidden=!!bd; $('refresh').textContent=busy?'En cours…':'Actualiser';

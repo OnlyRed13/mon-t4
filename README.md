@@ -5,7 +5,7 @@ Page web qui indique quand partir pour attraper un tramway T4 réellement suivi 
 - Prochains départs avec leur fiabilité : confirmé, en retard, théorique, douteux, supprimé, avec un logo par état.
 - Seuls les trams qui desservent l'arrêt d'arrivée sont affichés.
 - Actualisation chaque minute et à chaque ouverture, infos modifiées repérées en bleu, heure limite d'arrivée.
-- Pages « Arrêt Bondy » et « Arrêt CsB » : T4, RER E, 623 et 603 au départ, avec leurs correspondances.
+- Pages « Arrêt Bondy » et « Arrêt CsB » : tous les départs (T4, RER E, 623, 603) dans l'ordre chronologique, avec l'heure d'arrivée finale et le détail des étapes.
 - Alerte quand une correspondance confirmée demande moins de 5 min d'attente.
 - Jauge du créneau de départ, et correspondances RER E et bus 346 à Bondy sur les trajets retour.
 - Depuis le CAT, comparaison entre la marche et le bus 623 pour rejoindre le T4 à la Mairie.
